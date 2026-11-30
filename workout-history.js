@@ -13,7 +13,7 @@ function extract(d,record){
  })).filter(x=>x.sets.length);
  const sprints=(record.sprints||[]).filter(x=>hasValue(x.d)&&hasValue(x.t)).map(x=>({d:x.d,t:x.t}));
  const notes=record.notes||{};
- const stages=Object.keys(notes).filter(k=>(k.startsWith('cardio:stage-')||k.startsWith('demo-step-'))&&notes[k]==='yes').length;
+ const stages=Object.keys(notes).filter(k=>(k.startsWith('cardio:stage-')||k.startsWith('demo-step-'))&&(notes[k]==='yes'||notes[k]==='done')).length;
  const cardio=cardioKeys.filter(k=>hasValue(notes['cardio:'+k])).map(k=>({key:k,value:notes['cardio:'+k]}));
  const done=notes['session:completed']==='yes';
  const hasTraining=sets.length>0||sprints.length>0||stages>0||cardio.length>0||done;
@@ -64,7 +64,7 @@ function back(){screen=screen==='detail-all'?'all':'recent';selected='';if(typeo
 function goToWorkout(d){date=d;tab='Workout';screen='recent';selected='';if(typeof render==='function')render()}
 function finishButton(){
  const record=(records()[date]||{sets:{},sprints:[],notes:{}}),row=extract(date,record);
- if(!row||row.done&&false)return '';
+ if(!row)return '';
  const done=row.done;
  return '<section class="history-finish"><div><h3>'+ (done?'✓ Session marked finished':'Finish this session')+'</h3><small>'+(done?'You can undo this label if you marked it by mistake.':'Mark as finished when you are done logging. If this is a software test, mark the entries as fictional in your notes.')+'</small></div><button type="button" onclick="AthleteHistory.finish('+(!done)+')">'+(done?'Undo finished':'Mark finished')+'</button></section>';
 }
