@@ -2,7 +2,7 @@ name: Build Athlete HQ icons
 on:
   push:
     paths:
-      - 'icon-exact-reference.b64'
+      - 'icon-approved-192.webp.base64'
       - '.github/workflows/build-icon.yml'
   workflow_dispatch:
 permissions:
@@ -15,31 +15,35 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install icon renderer
+      - name: Install image renderer
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
-      - name: Verify reference and render exact icon artwork
+      - name: Verify approved icon and render installed app PNGs
         run: |
           python - <<'PY'
           import base64, hashlib, io
           from PIL import Image
-          source=open('icon-exact-reference.b64',encoding='ascii').read().strip()
-          expected='60127539226a78969dfc36bed766c8cb2dbafd87652b7537deeea8f7167b9545'
-          actual=hashlib.sha256(source.encode('ascii')).hexdigest()
+          source=open('icon-approved-192.webp.base64',encoding='ascii').read().strip()
+          image_bytes=base64.b64decode(source,validate=True)
+          expected='e71f303416b790dd441d7979b7ae20c71b75680f60cfd8b533750d7b2cd673fa'
+          actual=hashlib.sha256(image_bytes).hexdigest()
           if actual!=expected:
-              raise SystemExit(f'Image integrity check failed: {actual}')
-          image=Image.open(io.BytesIO(base64.b64decode(source,validate=True))).convert('RGB')
-          if image.size!=(128,128):
-              raise SystemExit(f'Unexpected image size: {image.size}')
+              raise SystemExit(f'Approved icon checksum mismatch: {actual}')
+          image=Image.open(io.BytesIO(image_bytes)).convert('RGB')
+          if image.size!=(192,192):
+              raise SystemExit(f'Unexpected approved icon size: {image.size}')
           for n, filename in ((192,'icon.png'),(512,'icon512.png')):
               image.resize((n,n),Image.Resampling.LANCZOS).save(filename,optimize=True)
+              output=Image.open(filename)
+              assert output.size==(n,n)
+          print('Approved artwork verified; generated 192px and 512px PNGs')
           PY
-      - name: Publish icons
+      - name: Publish approved icon files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add icon.png icon512.png
           if ! git diff --cached --quiet; then
-            git commit -m "Use exact Athlete HQ icon artwork"
+            git commit -m "Apply approved full-bleed Athlete HQ icon"
             git pull --rebase origin main
             git push
           fi
