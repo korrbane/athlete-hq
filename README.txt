@@ -1,0 +1,2 @@
+ATHLETE HQ BETA 1.0
+Upload index.html, manifest.json, sw.js and both PNG icons to the root of a GitHub Pages repository. Enable Pages from Settings > Pages > Deploy from a branch > main / root. Open the published HTTPS URL in Safari on iPhone, Share > Add to Home Screen. No real training plan is assigned. Settings > Enter demo mode to test. Data is local to the browser; export JSON backups. CSV exports set and sprint records, not recovery notes. No cloud sync. Do not upload personal records to the public repository.
