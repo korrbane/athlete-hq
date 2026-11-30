@@ -2,7 +2,7 @@ name: Build Athlete HQ icons
 on:
   push:
     paths:
-      - 'icon-source.svg'
+      - 'icon-exact-reference.b64'
       - '.github/workflows/build-icon.yml'
   workflow_dispatch:
 permissions:
@@ -15,14 +15,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install SVG renderer
-        run: python -m pip install --disable-pip-version-check cairosvg==2.7.1
-      - name: Render iPhone and PWA icon sizes
+      - name: Install icon renderer
+        run: python -m pip install --disable-pip-version-check Pillow==11.1.0
+      - name: Verify reference and render exact icon artwork
         run: |
           python - <<'PY'
-          import cairosvg
-          for n,filename in ((192,'icon.png'),(512,'icon512.png')):
-              cairosvg.svg2png(url='icon-source.svg',write_to=filename,output_width=n,output_height=n)
+          import base64, hashlib, io
+          from PIL import Image
+          source=open('icon-exact-reference.b64',encoding='ascii').read().strip()
+          expected='60127539226a78969dfc36bed766c8cb2dbafd87652b7537deeea8f7167b9545'
+          actual=hashlib.sha256(source.encode('ascii')).hexdigest()
+          if actual!=expected:
+              raise SystemExit(f'Image integrity check failed: {actual}')
+          image=Image.open(io.BytesIO(base64.b64decode(source,validate=True))).convert('RGB')
+          if image.size!=(128,128):
+              raise SystemExit(f'Unexpected image size: {image.size}')
+          for n, filename in ((192,'icon.png'),(512,'icon512.png')):
+              image.resize((n,n),Image.Resampling.LANCZOS).save(filename,optimize=True)
           PY
       - name: Publish icons
         run: |
@@ -30,7 +39,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add icon.png icon512.png
           if ! git diff --cached --quiet; then
-            git commit -m "Update Athlete HQ home screen icons"
+            git commit -m "Use exact Athlete HQ icon artwork"
             git pull --rebase origin main
             git push
           fi
