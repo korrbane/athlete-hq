@@ -1,25 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#183e5e"/><stop offset=".45" stop-color="#0d2340"/><stop offset="1" stop-color="#08182e"/></linearGradient>
- <linearGradient id="bolt" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#ffb13d"/><stop offset=".6" stop-color="#ff891d"/><stop offset="1" stop-color="#f36c1c"/></linearGradient>
- <linearGradient id="accent" x1="0" x2="1"><stop stop-color="#67efdb"/><stop offset="1" stop-color="#13b7a6"/></linearGradient>
+<radialGradient id="bg" cx=".58" cy=".35" r=".85"><stop stop-color="#1b3a58"/><stop offset=".58" stop-color="#112943"/><stop offset="1" stop-color="#091a30"/></radialGradient>
+<linearGradient id="plates" x1="0" y1="0" x2=".92" y2=".9"><stop stop-color="#ffffff"/><stop offset=".62" stop-color="#f7f9fd"/><stop offset="1" stop-color="#d9e4f0"/></linearGradient>
+<linearGradient id="bolt" x1=".15" y1="0" x2=".84" y2="1"><stop stop-color="#ffc65a"/><stop offset=".36" stop-color="#ff9f28"/><stop offset="1" stop-color="#ff7a12"/></linearGradient>
+<linearGradient id="teal" x1="0" y1="0" x2=".92" y2="1"><stop stop-color="#6ef3de"/><stop offset="1" stop-color="#14adab"/></linearGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".15"/><stop offset=".4" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
 </defs>
 <rect width="512" height="512" fill="url(#bg)"/>
-<path d="M0 0H512V512H0Z" fill="none" stroke="#1c4760" stroke-width="8"/>
-<g fill="#f8f9fa">
-<!-- left dumbbell plates -->
-<rect x="52" y="190" width="14" height="95" rx="7"/>
-<rect x="74" y="163" width="25" height="150" rx="12"/>
-<rect x="107" y="142" width="34" height="192" rx="13"/>
-<rect x="145" y="216" width="43" height="28" rx="2"/>
-<!-- right dumbbell plates -->
-<rect x="446" y="190" width="14" height="95" rx="7"/>
-<rect x="413" y="163" width="25" height="150" rx="12"/>
-<rect x="371" y="142" width="34" height="192" rx="13"/>
-<rect x="324" y="216" width="43" height="28" rx="2"/>
+<ellipse cx="256" cy="-32" rx="355" ry="242" fill="url(#shine)"/>
+<!-- wide, bright dumbbell plates with a clear central bolt -->
+<g fill="url(#plates)">
+ <rect x="58" y="211" width="14" height="90" rx="7"/>
+ <rect x="79" y="192" width="24" height="132" rx="11"/>
+ <rect x="113" y="171" width="36" height="175" rx="14"/>
+ <path d="M147 238H208V263H147Z"/>
+ <rect x="440" y="211" width="14" height="90" rx="7"/>
+ <rect x="409" y="192" width="24" height="132" rx="11"/>
+ <rect x="363" y="171" width="36" height="175" rx="14"/>
+ <path d="M305 238H365V263H305Z"/>
 </g>
-<!-- bold speed bolt -->
-<path d="M296 75L170 265H250L221 392L354 210H274Z" fill="url(#bolt)" stroke="#f58b22" stroke-width="2"/>
-<!-- white athletic logotype, bold and spaced -->
-<text x="256" y="445" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="800" font-style="italic" font-size="35" letter-spacing="2"><tspan fill="#f5f7fb">ATHLETE </tspan><tspan fill="url(#accent)">HQ</tspan></text>
+<!-- orange dynamic lightning -->
+<path d="M295 87L206 249L251 249L219 389L321 230L275 230Z" fill="url(#bolt)"/>
+<!-- app logotype, anchored and centered below the symbol -->
+<g transform="skewX(-8)" font-family="DejaVu Sans,Arial,sans-serif" font-size="31" font-weight="900" font-style="italic">
+<text x="266" y="444" text-anchor="middle" letter-spacing="1"><tspan fill="#fafcff">ATHLETE </tspan><tspan fill="url(#teal)">HQ</tspan></text>
+</g>
 </svg>
