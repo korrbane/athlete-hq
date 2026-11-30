@@ -1,4 +1,4 @@
-const CACHE='athlete-hq-v10';
+const CACHE='athlete-hq-v11';
 const ASSETS=['./','./index.html','./manifest.json','./icon.png','./icon512.png','./cloud-sync.js','./profile.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('athlete-hq-')&&key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()]))});
