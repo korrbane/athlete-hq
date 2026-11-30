@@ -171,13 +171,13 @@ const names=DEMO_STRENGTH.map(x=>x.name);function previous(name){return Object.k
 /* App updates are on-demand; do not clear browser storage or auth sessions. */
 const ATHLETE_VERSION='1.12';
 let athleteUpdateBusy=false;
-function updateSettingsCard(){return '<section class="update-card"><div class="update-card-head"><span class="update-symbol" aria-hidden="true">↻</span><div><h2>App updates</h2><small>Current version: Beta '+ATHLETE_VERSION+'</small></div></div><p>Check the live site for the newest Athlete HQ release, without deleting workouts, profiles, or sign-in data.</p><button id="check-updates" class="primary" onclick="athleteCheckUpdates()"'+(athleteUpdateBusy?' disabled':'')+'>↻ Check for updates</button><p id="update-feedback" class="update-feedback" role="status" aria-live="polite">Your saved records will remain on this device.</p></section>'}
+function updateSettingsCard(){return '<section class="update-card"><div class="update-card-head"><span class="update-symbol" aria-hidden="true">↻</span><div><h2>App updates</h2><small>Current version: Beta '+ATHLETE_VERSION+'</small></div></div><p>Check the live site for the newest Athlete HQ release, without deleting workouts, profiles, or sign-in data.</p><button id="check-updates" class="primary" onclick="athleteCheckUpdates()"'+(athleteUpdateBusy?' disabled':'')+'>↻ Check for updates</button> <button id="force-refresh" type="button" onclick="athleteCheckUpdates(true)"'+(athleteUpdateBusy?' disabled':'')+'>Reload latest files</button><p id="update-feedback" class="update-feedback" role="status" aria-live="polite">Your saved records will remain on this device.</p></section>'}
 function athleteUpdateMessage(message,important){const e=$('update-feedback');if(e)e.textContent=message;if(important){const alert=$('global-error');if(alert){alert.hidden=false;alert.textContent=message}}}
 function athleteVersionParts(x){return String(x).split('.').map(x=>Number(x)||0)}
 function athleteCompareVersions(a,b){const x=athleteVersionParts(a),y=athleteVersionParts(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)?1:-1}return 0}
-async function athleteCheckUpdates(){
+async function athleteCheckUpdates(force=false){
  if(athleteUpdateBusy)return;athleteUpdateBusy=true;
- const btn=$('check-updates');if(btn){btn.disabled=true;btn.textContent='Checking…'}
+ const btn=$('check-updates'),forceBtn=$('force-refresh');if(btn){btn.disabled=true;btn.textContent='Checking…'}if(forceBtn)forceBtn.disabled=true
  athleteUpdateMessage('Checking GitHub Pages for the latest version…');
  try{
    if(!navigator.onLine)throw Error('You are offline. Connect to the internet and try again.');
@@ -192,8 +192,8 @@ async function athleteCheckUpdates(){
    if(!match)throw Error('Unable to verify the version published on GitHub Pages.');
    const published=match[1];
    if(athleteCompareVersions(published,ATHLETE_VERSION)<0){athleteUpdateMessage('GitHub Pages is still publishing Beta '+ATHLETE_VERSION+'. The site currently serves Beta '+published+'. Please retry shortly.');return}
-   if(athleteCompareVersions(published,ATHLETE_VERSION)===0){
-     athleteUpdateMessage('You already have the latest published version: Beta '+published+'.');
+   if(athleteCompareVersions(published,ATHLETE_VERSION)===0&&!force){
+     athleteUpdateMessage('You already have the latest published version: Beta '+published+'. Use Reload latest files if anything still looks outdated.');
      return;
    }
    athleteUpdateMessage('New version available: Beta '+published+'. Preparing a safe refresh…');
@@ -221,7 +221,7 @@ async function athleteCheckUpdates(){
    athleteUpdateMessage('Update check failed: '+String(e.message||e)+'. Your records have not been cleared.',true);
  }finally{
    athleteUpdateBusy=false;
-   const b=$('check-updates');if(b){b.disabled=false;b.textContent='↻ Check for updates'}
+   const b=$('check-updates'),f=$('force-refresh');if(b){b.disabled=false;b.textContent='↻ Check for updates'}if(f)f.disabled=false
  }
 }
 
