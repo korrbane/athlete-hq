@@ -77,7 +77,7 @@ async function sync(){
   remote.forEach(function(r){byKey[idFor(r.mode,r.day)]=r});
   for(var m of ['real','sample']){
    for(var entry of Object.entries(state[m]||{})){
-    var d=entry[0],local=entry[1],key=idFor(m,d);
+    var d=entry[0],local=cloneValue(entry[1]),key=idFor(m,d);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!dataPresent(local))continue;
     var theirs=byKey[key];
     if(!theirs){await upload(m,d,local);sent++;delete conflicts[key];continue}
@@ -96,7 +96,14 @@ async function sync(){
      updateBaseline(key,joined);
     }
     if(!same(local,joined)){
-     state[m][d]=joined;received++;
+     if(!same(state[m][d],local)){
+      // A field changed while the upload was in progress; preserve the newer edit.
+      var midflightIssues=[];
+      var fresh=mergeFields(local,state[m][d],joined,midflightIssues,'');
+      if(midflightIssues.length){conflicts[key]={mode:m,day:d,remote:joined,paths:midflightIssues};hadConflict=true;}
+      else {state[m][d]=fresh;syncPending=true;}
+     }else{state[m][d]=joined;}
+     received++;
     }
    }
   }
