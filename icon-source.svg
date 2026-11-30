@@ -21,6 +21,5 @@
 <!-- bold speed bolt -->
 <path d="M296 75L170 265H250L221 392L354 210H274Z" fill="url(#bolt)" stroke="#f58b22" stroke-width="2"/>
 <!-- white athletic logotype, bold and spaced -->
-<text x="242" y="445" text-anchor="end" fill="#f5f7fb" font-family="DejaVu Sans,Arial,sans-serif" font-weight="800" font-style="italic" font-size="35" letter-spacing="4">ATHLETE</text>
-<text x="258" y="445" fill="url(#accent)" font-family="DejaVu Sans,Arial,sans-serif" font-weight="800" font-style="italic" font-size="35" letter-spacing="1">HQ</text>
+<text x="256" y="445" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="800" font-style="italic" font-size="35" letter-spacing="2"><tspan fill="#f5f7fb">ATHLETE </tspan><tspan fill="url(#accent)">HQ</tspan></text>
 </svg>
