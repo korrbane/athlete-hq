@@ -1,1 +1,1 @@
-{"name":"Athlete HQ","short_name":"Athlete HQ","start_url":"./index.html","display":"standalone","background_color":"#101c2b","theme_color":"#101c2b","icons":[{"src":"icon.png","sizes":"192x192","type":"image/png"},{"src":"icon512.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Athlete HQ","short_name":"Athlete HQ","start_url":"./index.html","display":"standalone","background_color":"#101c2b","theme_color":"#101c2b","icons":[{"src":"icon.png?v=dumbbell2","sizes":"192x192","type":"image/png"},{"src":"icon512.png?v=dumbbell2","sizes":"512x512","type":"image/png"}]}
