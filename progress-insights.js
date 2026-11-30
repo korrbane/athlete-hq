@@ -68,6 +68,8 @@ function chart(rows,key,label,unit,reverse=false){
 const card=(id,emoji,title,headline,sub,graphStats)=>'<button type="button" class="insight-card" onclick="AthleteInsights.open(\''+html(id)+'\')"><div class="insight-icon" aria-hidden="true">'+emoji+'</div><div class="insight-card-main"><strong>'+html(title)+'</strong><span class="insight-primary">'+html(headline)+'</span><small>'+html(sub)+'</small></div><span class="insight-chevron" aria-hidden="true">›</span></button>';
 function overview(){
  let out='<section class="insight-intro"><span class="pill">📈 '+(state.demo?'DEMO DATA':'REAL TRAINING HISTORY')+'</span><h2>Your performance dashboard</h2><p>Choose a category to explore graphs, best results, and a date-by-date history. Demo results never mix with Real Mode.</p></section>';
+ if(!state.demo)out+='<section class="insight-benchmarks"><div class="insight-section-title"><h3>🏅 Historical benchmarks</h3><small>Earlier personal reference results</small></div><div class="insight-stats"><div><small>Bench press</small><b>210 lb</b><small>1 rep · historical</small></div><div><small>Squat</small><b>275 lb</b><small>4 reps · historical</small></div></div><small>These are previously supplied historical benchmarks, not new app logs. Graphs below only use recorded entries.</small></section>';
+
  let count=0;
  const exercisesList=exercises(),sprintNames=sprintDistances().filter(d=>sprints(d).length);
  out+='<div class="insight-section-title"><h3>🏋️ Strength</h3><small>Maximum recorded weight by session</small></div><div class="insight-grid">';
