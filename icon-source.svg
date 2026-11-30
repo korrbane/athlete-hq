@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#183e5e"/><stop offset=".45" stop-color="#0d2340"/><stop offset="1" stop-color="#08182e"/></linearGradient>
+ <linearGradient id="bolt" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#ffb13d"/><stop offset=".6" stop-color="#ff891d"/><stop offset="1" stop-color="#f36c1c"/></linearGradient>
+ <linearGradient id="accent" x1="0" x2="1"><stop stop-color="#67efdb"/><stop offset="1" stop-color="#13b7a6"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<path d="M0 0H512V512H0Z" fill="none" stroke="#1c4760" stroke-width="8"/>
+<g fill="#f8f9fa">
+<!-- left dumbbell plates -->
+<rect x="52" y="190" width="14" height="95" rx="7"/>
+<rect x="74" y="163" width="25" height="150" rx="12"/>
+<rect x="107" y="142" width="34" height="192" rx="13"/>
+<rect x="145" y="216" width="43" height="28" rx="2"/>
+<!-- right dumbbell plates -->
+<rect x="446" y="190" width="14" height="95" rx="7"/>
+<rect x="413" y="163" width="25" height="150" rx="12"/>
+<rect x="371" y="142" width="34" height="192" rx="13"/>
+<rect x="324" y="216" width="43" height="28" rx="2"/>
+</g>
+<!-- bold speed bolt -->
+<path d="M296 75L170 265H250L221 392L354 210H274Z" fill="url(#bolt)" stroke="#f58b22" stroke-width="2"/>
+<!-- white athletic logotype, bold and spaced -->
+<text x="242" y="445" text-anchor="end" fill="#f5f7fb" font-family="DejaVu Sans,Arial,sans-serif" font-weight="800" font-style="italic" font-size="35" letter-spacing="4">ATHLETE</text>
+<text x="258" y="445" fill="url(#accent)" font-family="DejaVu Sans,Arial,sans-serif" font-weight="800" font-style="italic" font-size="35" letter-spacing="1">HQ</text>
+</svg>
