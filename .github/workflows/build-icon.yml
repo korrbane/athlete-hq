@@ -31,5 +31,6 @@ jobs:
           git add icon.png icon512.png
           if ! git diff --cached --quiet; then
             git commit -m "Update Athlete HQ home screen icons"
+            git pull --rebase origin main
             git push
           fi
