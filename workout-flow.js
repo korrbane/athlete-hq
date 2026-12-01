@@ -49,7 +49,7 @@ function card(){
  return (state.demo?(window.AthleteCatalog?.picker()||''):'')+'<section class="guided-day-card'+(done?' guided-day-completed':'')+'"><div class="guided-day-head">'+status+'<span class="guided-day-type">'+esc(k.type)+'</span></div>'+
  '<div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><p class="guided-card-focus">'+esc(k.focus)+'</p>'+
  '<div class="guided-day-actions">'+
- (done?'<button class="primary" type="button" onclick="AthleteFlow.openSaved()">✓ View Completed Workout</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>':
+ (done?'<button class="primary" type="button" onclick="AthleteFlow.openSaved()">✓ View Completed Workout</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>'+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset This Demo</button>':''):
  '<button class="primary" type="button" onclick="AthleteFlow.start()">'+(logged?'Continue Session':'Start Session')+' <span aria-hidden="true">→</span></button>')+'</div></section>'+
  (done?'<p class="guided-footnote">Saved locally. Any pending cloud sync is handled separately in your account.</p>':'');
 }
@@ -110,7 +110,7 @@ function saved(){
  '<h2>Workout Saved!</h2><p>Your '+esc(k.title)+' is marked completed and stored on this device.</p>'+
  '<span class="guided-badge done">✓ Completed · '+esc(date)+'</span>'+summary()+
  '<p class="guided-sync-note">✓ Local save verified. Cloud sync may still be pending—check your account’s sync status.</p>'+
- '<div class="guided-day-actions"><button class="primary" type="button" onclick="AthleteFlow.home()">← Workout Home</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button></div></section>';
+ '<div class="guided-day-actions"><button class="primary" type="button" onclick="AthleteFlow.home()">← Workout Home</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>'+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset This Demo</button>':'')+'</div></section>';
 }
 function view(){
  load();
@@ -151,7 +151,29 @@ function finish(){
  }catch(e){notice='We could not verify that the workout saved on this device. Please export a backup or check your browser storage before leaving.';render();return}
  notice='';page='saved';render();
 }
+function resetDemo(){
+ load();
+ if(!state.demo||!window.AthleteCatalog?.definition()||!finished())return;
+ const original=state.sample?.[date];
+ if(!original)return;
+ if(!confirm('Reset this demo workout? This clears only the fictional entries, completion status, prep checks, and timer for '+date+'. Your real workouts and other demo days will stay unchanged.'))return;
+ delete state.sample[date];
+ save();
+ // Verify the reset saved before clearing the timer/checklist.
+ try{
+  const persisted=JSON.parse(localStorage.getItem('athlete-hq-v1')||'null');
+  if(!persisted?.sample||Object.prototype.hasOwnProperty.call(persisted.sample,date))throw Error('Not persisted');
+ }catch(e){
+  state.sample[date]=original;
+  notice='Reset could not be saved. Your demo entries are still available.';
+  page='saved';render();return;
+ }
+ window.AthleteTimer?.clearDemoDay?.(date);
+ try{sessionStorage.removeItem(STORE+':'+key)}catch(e){try{sessionStorage.setItem(STORE+':'+key,'null')}catch(_){}}
+ checked=Array(PREP.length).fill(false);
+ page='home';notice='';render();
+}
 function KEY_FOR_RECORDS(){return 'athlete-hq-v1'}
-window.AthleteFlow={view,start,check,next,home,leave,edit,openSaved,finish,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
+window.AthleteFlow={view,start,check,next,home,leave,edit,openSaved,finish,resetDemo,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
 if(typeof render==='function')render();
 })();
