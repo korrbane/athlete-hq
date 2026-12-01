@@ -91,9 +91,17 @@ function recovery(){
   return {date,sleep:sleep!==null&&sleep<=24?sleep:null,energy:energy!==null&&energy<=10?energy:null};
  }).filter(Boolean);
 }
+const progressEmojiPairs={
+ upper:['💪','🏋️'],lower:['🦵','🏋️'],power:['⚡','🏋️'],core:['🧱','🔥'],
+ cardio:['🏃','💨'],speed:['🏁','⚡'],recovery:['🌿','💤'],history:['📚','✅']
+};
 function tile(id,emoji,title,description,foot=''){
- return '<button type="button" class="progress-tile" onclick="AthleteInsights.open(\''+esc(id)+'\')">'+
- '<span class="progress-tile-icon" aria-hidden="true">'+emoji+'</span><span class="progress-tile-main"><b>'+esc(title)+'</b><small>'+esc(description)+'</small>'+
+ const categoryId=id.startsWith('group:')?id.slice(6):'';
+ const pair=progressEmojiPairs[categoryId];
+ const icon=pair?'<span class="progress-tile-icon-stack"><span>'+pair[0]+'</span><span>'+pair[1]+'</span></span>':emoji;
+ const special=categoryId==='history'?' progress-tile-history':categoryId==='recovery'?' progress-tile-recovery':'';
+ return '<button type="button" class="progress-tile'+special+'" onclick="AthleteInsights.open(\''+esc(id)+'\')">'+
+ '<span class="progress-tile-icon" aria-hidden="true">'+icon+'</span><span class="progress-tile-main"><b>'+esc(title)+'</b><small>'+esc(description)+'</small>'+
  (foot?'<span class="progress-tile-foot">'+esc(foot)+'</span>':'')+'</span><span class="progress-tile-arrow" aria-hidden="true">›</span></button>';
 }
 function nav(){
