@@ -179,7 +179,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{releaseWake();store()});
 hydrateTimer();
 function clearDemoDay(day){
- if(!state.demo||!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))return;
+ if(!state.demo||!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
  const identity='demo:'+day;
  if(activeIdentity===identity){
   stopTick();releaseWake();lastCueSecond=null;
