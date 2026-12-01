@@ -60,10 +60,10 @@ function acquireWake(){
  wakeRequest=request;
 }
 
-try{const saved=JSON.parse(sessionStorage.getItem(KEY)||'null');if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&Number.isFinite(saved.remaining)&&saved.remaining>=0)timer={...timer,index:saved.index,remaining:saved.remaining,running:false,pausedForBackground:!!saved.running||!!saved.pausedForBackground}}catch(e){}
+try{const saved=JSON.parse(sessionStorage.getItem(KEY)||'null');if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&Number.isFinite(saved.remaining)&&saved.remaining>=0){const running=!!saved.running&&Number.isFinite(saved.deadline)&&saved.deadline>0;timer={...timer,index:saved.index,remaining:saved.remaining,running,deadline:running?saved.deadline:0,pausedForBackground:!running&&(!!saved.running||!!saved.pausedForBackground)}}}catch(e){}
 function stages(){return window.AthleteCardio?.stages||[]}
 function canShow(){return typeof state!=='undefined'&&!state.demo&&currentDate()===DATE&&typeof tab==='string'&&tab==='Workout'&&(!window.AthleteFlow||window.AthleteFlow.isWorkoutActive())}
-function store(){try{sessionStorage.setItem(KEY,JSON.stringify({index:timer.index,remaining:timer.remaining,running:timer.running,pausedForBackground:timer.pausedForBackground}))}catch(e){}}
+function store(){try{sessionStorage.setItem(KEY,JSON.stringify({index:timer.index,remaining:timer.remaining,running:timer.running,deadline:timer.deadline,pausedForBackground:timer.pausedForBackground}))}catch(e){}}
 function left(){return timer.running?Math.max(0,timer.deadline-Date.now()):Math.max(0,timer.remaining)}
 function selected(i){return timer.index===i}
 function stopTick(){if(interval!==null){clearInterval(interval);interval=null}}
@@ -100,23 +100,30 @@ function markComplete(i){
 }
 function tick(){
  if(!timer.running)return;
- if(!canShow()||!appVisible()){pause(true);return}
- if(left()>0){timer.remaining=left();cueTick();store();sync();return}
- const done=timer.index;
- stopTick();timer.running=false;timer.remaining=0;timer.deadline=0;store();
- markComplete(done);
- // Move to the next unchecked stage. This never assumes activity happened
- // while the app was hidden or the device screen was locked.
- const checks=typeof get==='function'?get().notes||{}:{};
- let next=-1;
- for(let i=done+1;i<stages().length;i++){if(checks['cardio:stage-run-'+i]!=='yes'){next=i;break}}
- if(next===-1){
-  timer.index=done;timer.remaining=0;timer.running=false;releaseWake();store();sync();
-  const msg=document.getElementById('cardio-timer-notice');if(msg)msg.textContent='All timed stages finished. Review and save your workout log.';
-  return;
+ if(!canShow()){pause(true);return}
+ // iOS may suspend intervals while another app is visible. Keep the absolute
+ // deadline, and settle any expired stages on return rather than freezing time.
+ if(!appVisible()){store();return}
+ let completed=0;
+ while(timer.running&&timer.deadline<=Date.now()&&completed<stages().length){
+  const done=timer.index,endedAt=timer.deadline;
+  markComplete(done);completed++;
+  const checks=typeof get==='function'?get().notes||{}:{};
+  let next=-1;
+  for(let i=done+1;i<stages().length;i++){if(checks['cardio:stage-run-'+i]!=='yes'){next=i;break}}
+  if(next===-1){
+   stopTick();timer.index=done;timer.running=false;timer.remaining=0;timer.deadline=0;
+   releaseWake();store();sync();
+   const msg=document.getElementById('cardio-timer-notice');
+   if(msg)msg.textContent='All timed stages finished. Review and save your workout log.';
+   return;
+  }
+  timer.index=next;timer.remaining=stages()[next][0]*60000;
+  timer.deadline=endedAt+timer.remaining;
+  timer.pausedForBackground=false;lastCueSecond=null;store();
  }
- timer.index=next;timer.remaining=stages()[next][0]*60000;timer.pausedForBackground=false;
- timer.running=true;timer.deadline=Date.now()+timer.remaining;lastCueSecond=null;store();beginTick();sync();centerStage(next);
+ timer.remaining=left();cueTick();store();sync();
+ if(completed){centerStage(timer.index);acquireWake()}
 }
 function stage(i,block){
  const id='cardio-timer-'+i;
@@ -144,8 +151,13 @@ function sync(){
  if(notice&&timer.pausedForBackground)notice.textContent='Timer paused because the app went into the background. Tap Resume when you are ready.';
  wakeMessage();cueStatus();
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);else sync()});
-window.addEventListener('pagehide',()=>{if(timer.running)pause(true)});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){releaseWake();store();return}
+ if(timer.running){tick();if(timer.running)acquireWake()}
+ else sync();
+});
+window.addEventListener('pagehide',()=>{releaseWake();store()});
+if(timer.running)beginTick();
 window.AthleteTimer={stage,toggle,reset,sync,start,pause,setCues,cueSettings:()=>cueEnabled,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
 if(typeof render==='function')render();
 })();
