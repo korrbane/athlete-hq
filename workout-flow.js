@@ -113,6 +113,7 @@ function check(i,value){
 }
 function next(){if(page!=='prep'||!checked.every(Boolean))return;page='workout';render()}
 function home(){page='home';notice='';window.AthleteTimer?.pause?.();render()}
+function leave(next){if(next!=='Workout'||(typeof tab==='string'&&tab!=='Workout')){if(page==='workout')window.AthleteTimer?.pause?.();page='home';notice=''}}
 function edit(){page='workout';notice='';render()}
 function openSaved(){page=finished()?'saved':'home';render()}
 function finish(){
@@ -130,6 +131,6 @@ function finish(){
  notice='';page='saved';render();
 }
 function KEY_FOR_RECORDS(){return 'athlete-hq-v1'}
-window.AthleteFlow={view,start,check,next,home,edit,openSaved,finish,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
+window.AthleteFlow={view,start,check,next,home,leave,edit,openSaved,finish,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
 if(typeof render==='function')render();
 })();
