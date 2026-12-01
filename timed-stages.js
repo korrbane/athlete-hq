@@ -7,6 +7,16 @@ const currentDate=()=>typeof date==='string'?date:'';
 const appVisible=()=>!document.hidden;
 let timer={index:-1,remaining:0,running:false,deadline:0,pausedForBackground:false};
 let interval=null;
+let lastCueSecond=null;
+let cueEnabled=false,audioContext=null,audioWarn='';
+try{cueEnabled=localStorage.getItem('athlete-hq-timer-cues')==='on'}catch(e){}
+function setCues(flag){cueEnabled=!!flag;try{localStorage.setItem('athlete-hq-timer-cues',cueEnabled?'on':'off')}catch(e){};lastCueSecond=null;if(cueEnabled)initAudio();cueStatus()}
+function cueStatus(){const el=document.getElementById('cardio-audio-status');if(el)el.textContent=audioWarn||(cueEnabled?'Gentle countdown cues on. iOS may still change music playback or volume.':'Cues off — your music will not be affected by the timer sound.');const toggle=document.getElementById('cardio-audio-toggle');if(toggle)toggle.checked=cueEnabled}
+function initAudio(){if(!cueEnabled)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient';const Context=window.AudioContext||window.webkitAudioContext;if(!Context){audioWarn='This browser does not support countdown sounds.';return}if(!audioContext)audioContext=new Context();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})}catch(e){audioWarn='Audio may not be available on this device.'}}
+function playCue(){if(!cueEnabled||!appVisible())return;try{if(!audioContext||audioContext.state!=='running')return;const osc=audioContext.createOscillator(),volume=audioContext.createGain(),t=audioContext.currentTime;osc.type='sine';osc.frequency.value=740;volume.gain.setValueAtTime(0.0001,t);volume.gain.exponentialRampToValueAtTime(0.045,t+0.015);volume.gain.exponentialRampToValueAtTime(0.0001,t+0.11);osc.connect(volume);volume.connect(audioContext.destination);osc.start(t);osc.stop(t+0.12)}catch(e){audioWarn='Sound could not play; follow the visual countdown.';cueStatus()}}
+function cueTick(){if(!timer.running||!cueEnabled||!appVisible())return;const s=Math.ceil(left()/1000),key=timer.index+':'+s;if(s>=1&&s<=5&&key!==lastCueSecond){lastCueSecond=key;playCue()}}
+function centerStage(i){if(!canShow()||!appVisible())return;const target=document.getElementById('cardio-stage-'+i)||document.getElementById('cardio-timer-'+i);if(target&&typeof target.scrollIntoView==='function')target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})}
+
 let wakeSentinel=null,wakeRequest=null,wakeGeneration=0,wakeState='off';
 function wakeMessage(){
  const e=document.getElementById('cardio-screen-awake');
@@ -52,7 +62,7 @@ function acquireWake(){
 
 try{const saved=JSON.parse(sessionStorage.getItem(KEY)||'null');if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&Number.isFinite(saved.remaining)&&saved.remaining>=0)timer={...timer,index:saved.index,remaining:saved.remaining,running:false,pausedForBackground:!!saved.running||!!saved.pausedForBackground}}catch(e){}
 function stages(){return window.AthleteCardio?.stages||[]}
-function canShow(){return typeof state!=='undefined'&&!state.demo&&currentDate()===DATE&&typeof tab==='string'&&tab==='Workout'}
+function canShow(){return typeof state!=='undefined'&&!state.demo&&currentDate()===DATE&&typeof tab==='string'&&tab==='Workout'&&(!window.AthleteFlow||window.AthleteFlow.isWorkoutActive())}
 function store(){try{sessionStorage.setItem(KEY,JSON.stringify({index:timer.index,remaining:timer.remaining,running:timer.running,pausedForBackground:timer.pausedForBackground}))}catch(e){}}
 function left(){return timer.running?Math.max(0,timer.deadline-Date.now()):Math.max(0,timer.remaining)}
 function selected(i){return timer.index===i}
@@ -60,7 +70,7 @@ function stopTick(){if(interval!==null){clearInterval(interval);interval=null}}
 function beginTick(){stopTick();interval=setInterval(tick,250)}
 function pause(background=false){
  if(!timer.running)return;
- timer.remaining=left();timer.running=false;timer.deadline=0;timer.pausedForBackground=background;stopTick();releaseWake();store();sync();
+ timer.remaining=left();timer.running=false;timer.deadline=0;timer.pausedForBackground=background;stopTick();releaseWake();lastCueSecond=null;store();sync();
 }
 function start(i){
  if(!canShow()||!appVisible()||!Number.isInteger(i)||i<0||i>=stages().length)return;
@@ -69,7 +79,7 @@ function start(i){
  else if(timer.remaining<=0){timer.remaining=stages()[i][0]*60000}
  timer.running=true;timer.pausedForBackground=false;
  timer.deadline=Date.now()+timer.remaining;
- store();beginTick();acquireWake();sync();
+ lastCueSecond=null;initAudio();store();beginTick();acquireWake();sync();centerStage(i);
 }
 function toggle(i){
  if(!canShow())return;
@@ -78,7 +88,7 @@ function toggle(i){
 }
 function reset(i){
  if(!canShow()||!Number.isInteger(i)||i<0||i>=stages().length)return;
- stopTick();releaseWake();
+ stopTick();releaseWake();lastCueSecond=null;
  timer={index:i,remaining:stages()[i][0]*60000,running:false,deadline:0,pausedForBackground:false};
  store();sync();
 }
@@ -91,7 +101,7 @@ function markComplete(i){
 function tick(){
  if(!timer.running)return;
  if(!canShow()||!appVisible()){pause(true);return}
- if(left()>0){timer.remaining=left();store();sync();return}
+ if(left()>0){timer.remaining=left();cueTick();store();sync();return}
  const done=timer.index;
  stopTick();timer.running=false;timer.remaining=0;timer.deadline=0;store();
  markComplete(done);
@@ -106,9 +116,7 @@ function tick(){
   return;
  }
  timer.index=next;timer.remaining=stages()[next][0]*60000;timer.pausedForBackground=false;
- timer.running=true;timer.deadline=Date.now()+timer.remaining;store();beginTick();sync();
- const active=document.getElementById('cardio-stage-'+next);
- if(active&&appVisible()&&typeof active.scrollIntoView==='function')active.scrollIntoView({behavior:'smooth',block:'center'});
+ timer.running=true;timer.deadline=Date.now()+timer.remaining;lastCueSecond=null;store();beginTick();sync();centerStage(next);
 }
 function stage(i,block){
  const id='cardio-timer-'+i;
@@ -134,10 +142,10 @@ function sync(){
  }
  const notice=document.getElementById('cardio-timer-notice');
  if(notice&&timer.pausedForBackground)notice.textContent='Timer paused because the app went into the background. Tap Resume when you are ready.';
- wakeMessage();
+ wakeMessage();cueStatus();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);else sync()});
 window.addEventListener('pagehide',()=>{if(timer.running)pause(true)});
-window.AthleteTimer={stage,toggle,reset,sync,start,debug:{get:()=>({...timer,remaining:left()}),tick,pause}};
+window.AthleteTimer={stage,toggle,reset,sync,start,pause,setCues,cueSettings:()=>cueEnabled,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
 if(typeof render==='function')render();
 })();
