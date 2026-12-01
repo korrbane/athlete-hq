@@ -156,14 +156,19 @@ function resetDemo(){
  if(!state.demo||!window.AthleteCatalog?.definition())return;
  const original=state.sample?.[date];
  if(!confirm('Reset this demo workout? This clears only the fictional entries, completion status, prep checks, and timer for '+date+'. Your real workouts and other demo days will stay unchanged.'))return;
- delete state.sample[date];
+ // A durable empty reset marker is required: deleting a day allows an older
+ // Supabase record to be re-imported during the next cloud synchronization.
+ const stamp=new Date().toISOString();
+ state.sample[date]={sets:{},sprints:[],notes:{'demo:reset_at':stamp}};
  save();
- // Verify the reset saved before clearing the timer/checklist.
+ // Verify local persistence before changing timer or preparation state.
  try{
   const persisted=JSON.parse(localStorage.getItem('athlete-hq-v1')||'null');
-  if(!persisted?.sample||Object.prototype.hasOwnProperty.call(persisted.sample,date))throw Error('Not persisted');
+  if(persisted?.sample?.[date]?.notes?.['demo:reset_at']!==stamp||
+     persisted.sample[date].notes['session:completed']==='yes')throw Error('Not persisted');
  }catch(e){
   if(original)state.sample[date]=original;
+  else delete state.sample[date];
   notice='Reset could not be saved. Your demo entries are still available.';
   page=original?.notes?.['session:completed']==='yes'?'saved':'home';render();return;
  }
