@@ -1,0 +1,135 @@
+(function(){
+'use strict';
+const STORE='athlete-hq-guided-workout-v1';
+const PREP=[
+ ['💨','Inhaler & breathing plan','Follow your own prescribed pre-exercise instructions, and bring your prescribed inhaler if needed. Only take medicine as directed.'],
+ ['💧','Water bottle','Fill and pack water for your workout.'],
+ ['🔑','Keys & phone','Check your gym access, keys, and charged phone.'],
+ ['🎧','Headphones','Pack your headphones if you use them.'],
+ ['👟','Workout clothes & shoes','Have comfortable workout clothes and suitable shoes ready.'],
+ ['🥤','Shaker or recovery drink','Pack it if you use one, or check this off as not needed.']
+];
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let key='',page='home',checked=Array(PREP.length).fill(false),notice='';
+function currentKey(){return (state.demo?'demo':'real')+':'+date}
+function load(){
+ const k=currentKey();if(key===k)return;
+ key=k;page='home';checked=Array(PREP.length).fill(false);notice='';
+ try{const obj=JSON.parse(sessionStorage.getItem(STORE+':'+key)||'null');if(obj&&Array.isArray(obj.checked))checked=PREP.map((_,i)=>obj.checked[i]===true)}catch(e){}
+}
+function persist(){try{sessionStorage.setItem(STORE+':'+key,JSON.stringify({checked}))}catch(e){}}
+function getRec(){return (state.demo?state.sample:state.real)[date]||{sets:{},sprints:[],notes:{}}}
+function hasWork(r){
+ const hasSets=Object.values(r.sets||{}).some(a=>Array.isArray(a)&&a.some(s=>s&&(String(s.w??'').trim()!==''||String(s.r??'').trim()!=='')));
+ const hasSprints=(r.sprints||[]).some(s=>s&&s.d&&s.t);
+ const n=r.notes||{};
+ const hasCardio=Object.keys(n).some(k=>k.startsWith('cardio:')&&(n[k]==='yes'||(n[k]!==''&&n[k]!==null&&n[k]!==undefined&&!k.startsWith('cardio:stage-'))));
+ const hasDemo=Object.keys(n).some(k=>k.startsWith('demo-step-')&&n[k]==='done');
+ return hasSets||hasSprints||hasCardio||hasDemo;
+}
+function finished(){return getRec().notes?.['session:completed']==='yes'}
+function kind(){
+ const rec=getRec(),exercise=Object.keys(rec.sets||{}).filter(k=>Array.isArray(rec.sets[k])&&rec.sets[k].some(s=>s&&((s.w??'')!==''||(s.r??'')!=='')));
+ const combined=exercise.join(' ').toLowerCase();
+ if(state.demo)return {emoji:'🏋️🧪',title:'Training Demo',type:'Demo workout',focus:'Practice your session checklist and workout logs with fictional data.',detail:'Explore strength, sprints, checkboxes, and timers without treating demo sets as real workouts.'};
+ if(date==='2026-11-30'||Object.keys(rec.notes||{}).some(k=>k.startsWith('cardio:')))return {emoji:'🏃⚡',title:'Return to Running 01',type:'Speed-endurance day',focus:'Controlled running intervals, smooth breathing, steady mechanics, and relaxed recoveries.',detail:'Focus on consistent, repeatable effort rather than an all-out sprint. Return-to-running requires specific medical clearance while your hand is healing.'};
+ if(exercise.length){
+  const power=/clean|snatch|jump|power|plyo|push press|high pull|explosive/.test(combined);
+  return {emoji:power?'🏋️⚡':'🏋️💪',title:power?'Explosive Strength Day':'Strength Training Day',type:power?'Power & speed strength':'Strength & technique',focus:exercise.slice(0,3).join(' · ')+(exercise.length>3?' · more':''),detail:'Review your recorded sets, reps, loads, and technique notes.'};
+ }
+ if((rec.sprints||[]).length)return {emoji:'🏃💨',title:'Speed Session',type:'Sprints & acceleration',focus:'Review recorded sprint distances, timing, and controlled technique.',detail:'See each timed effort and how it felt.'};
+ return {emoji:'📅✨',title:'Workout Day',type:'Training session',focus:'Open your training plan when it is ready.',detail:'Prepare, then focus on completing and logging your session.'};
+}
+function isAvailable(){return state.demo||date==='2026-11-30'||hasWork(getRec())||finished()}
+function currentPage(){load();return page}
+function isWorkoutActive(){return currentPage()==='workout'}
+function card(){
+ const k=kind(),done=finished(),logged=hasWork(getRec());
+ const status=done?'<span class="guided-badge done">✓ Completed</span>':logged?'<span class="guided-badge logged">● In progress / logged</span>':'<span class="guided-badge planned">TODAY’S SESSION</span>';
+ return '<section class="guided-day-card'+(done?' guided-day-completed':'')+'"><div class="guided-day-head">'+status+'<span class="guided-day-type">'+esc(k.type)+'</span></div>'+
+ '<div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><p class="guided-card-focus">'+esc(k.focus)+'</p>'+
+ '<div class="guided-day-actions">'+
+ (done?'<button class="primary" type="button" onclick="AthleteFlow.openSaved()">✓ View Completed Workout</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>':
+ '<button class="primary" type="button" onclick="AthleteFlow.start()">'+(logged?'Continue Session':'Start Session')+' <span aria-hidden="true">→</span></button>')+'</div></section>'+
+ (done?'<p class="guided-footnote">Saved locally. Any pending cloud sync is handled separately in your account.</p>':'');
+}
+function progressMark(){return '<div class="guided-steps" aria-label="Workout steps"><span class="guided-current">1 · Prepare</span><span>2 · Train</span><span>3 · Saved</span></div>'}
+function prep(){
+ const k=kind(),count=checked.filter(Boolean).length,all=count===PREP.length;
+ return '<section class="guided-prep-head">'+progressMark()+'<div class="guided-emoji small" aria-hidden="true">🎒✅</div><h2>Before You Go</h2><p>Get everything ready for '+esc(k.title)+'. Check every item before opening the workout.</p>'+
+ '<div class="guided-prep-progress"><span id="guided-prep-count">'+count+' of '+PREP.length+' ready</span><span id="guided-prep-status">'+(all?'Ready to train':'Finish your checklist')+'</span></div>'+
+ '<div class="guided-prep-track"><div id="guided-prep-fill" style="width:'+(count/PREP.length*100)+'%"></div></div></section>'+
+ '<section class="guided-checklist">'+PREP.map(([emoji,title,desc],i)=>
+ '<label class="guided-prep-row'+(checked[i]?' checked':'')+'" id="guided-prep-row-'+i+'"><input id="guided-prep-box-'+i+'" type="checkbox" '+(checked[i]?'checked ':'')+'onchange="AthleteFlow.check('+i+',this.checked)"><span class="guided-prep-emoji">'+emoji+'</span><span class="guided-prep-copy"><b>'+esc(title)+'</b><small>'+esc(desc)+'</small></span></label>').join('')+'</section>'+
+ '<div class="guided-actions"><button type="button" onclick="AthleteFlow.home()">← Back</button><button type="button" class="primary" id="guided-go" onclick="AthleteFlow.next()"'+(all?'':' disabled')+'>Continue to Workout →</button></div>'+
+ '<p class="guided-footnote">Checklist confirmations are personal reminders, not medical advice. Follow your clinician’s guidance about medications and activity clearance.</p>';
+}
+function workout(){
+ const k=kind();
+ const body=state.demo?demoWorkout():(dayStatus(date)==='cardio'?(window.AthleteCardio?.view(date)||emptyWorkoutCard()):emptyWorkoutCard());
+ return '<section class="guided-workout-header"><div class="guided-steps"><span>✓ Prepare</span><span class="guided-current">2 · Train</span><span>3 · Saved</span></div><div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><span class="guided-workout-kind">'+esc(k.type)+'</span><p>'+esc(k.detail)+'</p><div class="guided-focus"><b>Focus today</b><span>'+esc(k.focus)+'</span></div></section>'+
+ body+
+ '<section class="guided-save-panel"><div class="guided-save-head"><span aria-hidden="true">💾</span><div><h3>Finish & save your session</h3><p>Your workout stays editable, even after you finish.</p></div></div>'+
+ (notice?'<p class="guided-error" role="alert">'+esc(notice)+'</p>':'')+
+ '<button type="button" class="primary" onclick="AthleteFlow.finish()">✓ Finish & Save Workout</button><button type="button" onclick="AthleteFlow.home()">Back to workout home</button><small>Records save locally as you log. Finishing marks the session complete; cloud sync may still be pending.</small></section>';
+}
+function summary(){
+ const rec=getRec(),notes=rec.notes||{},exercises=Object.entries(rec.sets||{}).filter(([_,sets])=>sets?.some(s=>s&&(s.w!==''||s.r!==''))).length,
+ sets=Object.values(rec.sets||{}).flat().filter(s=>s&&(s.w!==''||s.r!=='' )).length,sprints=(rec.sprints||[]).length,
+ minutes=notes['cardio:minutes'];
+ return '<div class="guided-summary-stats">'+
+ '<div><b>'+exercises+'</b><small>Exercises</small></div><div><b>'+sets+'</b><small>Sets logged</small></div><div><b>'+sprints+'</b><small>Sprint entries</small></div>'+
+ (minutes!==undefined&&String(minutes).trim()!==''?'<div><b>'+esc(minutes)+'</b><small>Cardio minutes</small></div>':'')+'</div>';
+}
+function saved(){
+ const k=kind();
+ return '<section class="guided-saved"><div class="guided-steps"><span>✓ Prepare</span><span>✓ Train</span><span class="guided-current">3 · Saved</span></div>'+
+ '<div class="guided-saved-check" aria-hidden="true">✓</div><div class="guided-emoji small" aria-hidden="true">'+k.emoji+'</div>'+
+ '<h2>Workout Saved!</h2><p>Your '+esc(k.title)+' is marked completed and stored on this device.</p>'+
+ '<span class="guided-badge done">✓ Completed · '+esc(date)+'</span>'+summary()+
+ '<p class="guided-sync-note">✓ Local save verified. Cloud sync may still be pending—check your account’s sync status.</p>'+
+ '<div class="guided-day-actions"><button class="primary" type="button" onclick="AthleteFlow.home()">← Workout Home</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button></div></section>'+
+ (window.AthleteCloud?.saveWidget()||'');
+}
+function view(){
+ load();
+ if(!isAvailable())return emptyWorkoutCard();
+ if(page==='prep')return prep();
+ if(page==='workout')return workout();
+ if(page==='saved'&&finished())return saved();
+ page='home';return card();
+}
+function start(){load();page=finished()?'saved':'prep';notice='';render()}
+function check(i,value){
+ if(page!=='prep'||!Number.isInteger(i)||i<0||i>=PREP.length)return;
+ checked[i]=!!value;persist();
+ const count=checked.filter(Boolean).length,all=count===PREP.length;
+ const elem=document.getElementById('guided-prep-count'),stat=document.getElementById('guided-prep-status'),fill=document.getElementById('guided-prep-fill'),go=document.getElementById('guided-go'),row=document.getElementById('guided-prep-row-'+i);
+ if(elem)elem.textContent=count+' of '+PREP.length+' ready';
+ if(stat)stat.textContent=all?'Ready to train':'Finish your checklist';
+ if(fill)fill.style.width=(count/PREP.length*100)+'%';
+ if(go)go.disabled=!all;
+ if(row)row.classList.toggle('checked',!!value);
+}
+function next(){if(page!=='prep'||!checked.every(Boolean))return;page='workout';render()}
+function home(){page='home';notice='';window.AthleteTimer?.pause?.();render()}
+function edit(){page='workout';notice='';render()}
+function openSaved(){page=finished()?'saved':'home';render()}
+function finish(){
+ if(page!=='workout')return;
+ const rec=getRec();
+ if(!hasWork(rec)){notice='Log at least one actual result or completed stage before marking the workout finished.';render();return}
+ window.AthleteTimer?.pause?.();
+ const entry=record();entry.notes=entry.notes||{};entry.notes['session:completed']='yes';entry.notes['session:completed_at']=new Date().toISOString();
+ save();
+ try{
+  const persisted=JSON.parse(localStorage.getItem(KEY_FOR_RECORDS())||'null');
+  const mode=state.demo?'sample':'real';
+  if(!persisted||persisted[mode]?.[date]?.notes?.['session:completed']!=='yes')throw Error('Local save could not be verified');
+ }catch(e){notice='We could not verify that the workout saved on this device. Please export a backup or check your browser storage before leaving.';render();return}
+ notice='';page='saved';render();
+}
+function KEY_FOR_RECORDS(){return 'athlete-hq-v1'}
+window.AthleteFlow={view,start,check,next,home,edit,openSaved,finish,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
+if(typeof render==='function')render();
+})();
