@@ -6,38 +6,12 @@
  * kind: 'timed' or 'strength'; stages use seconds for test sessions.
  * Demo definitions never write to Real Mode records.
  */
-const demoDays={
- '2026-12-01':{
-  emoji:'🏋️💪',title:'Strength Lab · Demo',type:'Strength & technique test',
-  focus:'Practice sets, weights, reps, rest controls, and saving fictional results.',
-  detail:'Software-only lifting example: enter made-up numbers to test the logging workflow. This is not an exercise prescription.',
-  kind:'strength',
-  exercises:['Bench press','Squat','Seated cable row','Leg curl','Calf raise']
- },
- '2026-12-02':{
-  emoji:'🏃⚡',title:'Return to Running · Demo',type:'Running interval timer test',
-  focus:'Test a full running-session flow with 15-second intervals and the final five-second sound cues.',
-  detail:'These 15-second segments simulate the real running plan so you can try prep, timers, audio, and completion without exercising.',
-  kind:'timed',unit:'seconds',prefix:'demo:stage-run-',
-  stages:[
-   [15,'Easy jog warm-up','Fictional test interval; no running required'],
-   [15,'Controlled run 1','Simulated running effort'],
-   [15,'Easy jog recovery 1','Simulated easy interval'],
-   [15,'Controlled run 2','Simulated running effort'],
-   [15,'Easy jog recovery 2','Simulated easy interval'],
-   [15,'Controlled run 3','Simulated running effort'],
-   [15,'Easy jog recovery 3','Simulated easy interval'],
-   [15,'Controlled run 4','Simulated running effort'],
-   [15,'Easy jog recovery 4','Simulated easy interval'],
-   [15,'Cool-down jog','Simulated cool-down']
-  ]
- }
-};
+const demoDays={'2026-12-03':{emoji:'🧪⚡',title:'All-in-One Feature Demo',type:'Quick software walkthrough',focus:'Test prep, countdown audio, fictional lifting, sprint and cardio logs, saving and editing.',detail:'Software test only. Check the prep items as a simulation and enter fictional results; no exercise or medication is needed.',kind:'mixed',unit:'seconds',prefix:'demo:stage-run-',exercises:['Bench press','Squat','Plank'],stages:[[15,'Countdown test','Test the final five beeps'],[15,'Automatic next stage','Test auto-advance and switching apps']]}};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function definition(){return state.demo?demoDays[date]||null:null}
 function timerConfig(){
  const def=definition();
- if(def?.kind==='timed')return {stages:def.stages,unit:def.unit||'minutes',prefix:def.prefix,mode:'demo',date};
+ if(['timed','mixed'].includes(def?.kind))return {stages:def.stages,unit:def.unit||'minutes',prefix:def.prefix,mode:'demo',date};
  if(!state.demo&&date==='2026-11-30'&&window.AthleteCardio?.stages)
   return {stages:window.AthleteCardio.stages,unit:'minutes',prefix:'cardio:stage-run-',mode:'real',date};
  return null;
@@ -54,7 +28,7 @@ function timedView(def){
  const cfg=timerConfig();if(!cfg)return '';
  const notes=get().notes||{},count=cfg.stages.filter((_,i)=>notes[cfg.prefix+i]==='yes').length;
  const timer=window.AthleteTimer;
- return '<section class="demo-test-banner"><span class="pill">🧪 DEMO · FICTIONAL RUNNING</span><h3>15-second interval test</h3><p>Ten short simulated stages let you test the full countdown and automatic next-stage behavior in under three minutes. Nothing here is a real workout prescription.</p></section>'+
+ return '<section class="demo-test-banner"><span class="pill">🧪 DEMO · FICTIONAL RUNNING</span><h3>15-second interval test</h3><p>Two short simulated stages test countdown and automatic next-stage behavior in 30 seconds. Nothing here is a real workout prescription.</p></section>'+
  '<section><h3>Timed workout stages</h3><small>Start a 15-second interval; its box checks itself and the next stage starts. Pause and Reset work as on Real Mode.</small>'+
  '<div class="cardio-sound-settings"><label class="cardio-sound-toggle"><input type="checkbox" id="cardio-audio-toggle" '+(timer?.cueSettings()?'checked ':'')+'onchange="AthleteTimer.setCues(this.checked)"><span><b>🔔 Gentle five-second countdown</b><small>Turn on to test five soft beeps at 5, 4, 3, 2, 1 seconds.</small></span></label><div class="cardio-sound-actions"><button type="button" onclick="AthleteTimer.testSound()">🔊 Test Beep</button><label for="cardio-audio-volume">Volume <b id="cardio-audio-volume-label">35%</b></label><input id="cardio-audio-volume" type="range" min="1" max="100" step="1" value="35" oninput="AthleteTimer.setVolume(this.value)"></div><small id="cardio-audio-status" class="cardio-audio-caption" role="status" aria-live="polite">Turn on the countdown sound and tap Test Beep. On iPhone, check Silent Mode and media volume if you do not hear it.</small></div>'+
  '<div class="cardio-progress" id="cardio-count">'+count+' / '+cfg.stages.length+' stages recorded</div>'+
@@ -65,17 +39,17 @@ function timedView(def){
  [['minutes','Minutes completed','2.5'],['effort','Effort rating (0–10)','5'],['distance','Distance (optional)','0.2']].map(([key,title,placeholder])=>'<div><label for="demo-cardio-'+key+'">'+title+'</label><input type="number" id="demo-cardio-'+key+'" step="0.1" min="0" '+(key==='effort'?'max="10" ':'')+'placeholder="'+placeholder+'" value="'+esc(notes['cardio:'+key]||'')+'" oninput="AthleteCatalog.input(\''+key+'\',this.value)"></div>').join('')+
  '</div><label for="demo-cardio-notes">Notes (fictional)</label><textarea id="demo-cardio-notes" rows="2" oninput="AthleteCatalog.input(\'notes\',this.value)">'+esc(notes['cardio:notes']||'')+'</textarea></section>';
 }
-function input(key,value){if(!state.demo||!definition()||definition().kind!=='timed')return;const rec=record();rec.notes=rec.notes||{};rec.notes['cardio:'+key]=String(value).slice(0,400);save()}
+function input(key,value){if(!state.demo||!definition()||!['timed','mixed'].includes(definition().kind))return;const rec=record();rec.notes=rec.notes||{};rec.notes['cardio:'+key]=String(value).slice(0,400);save()}
 function liftView(def){
  return '<section class="demo-test-banner"><span class="pill">🧪 DEMO · FICTIONAL LIFTING</span><h3>Lift day test</h3><p>Practice logging fictional weight and repetitions, checking the demo checklist, and saving the day. Do not perform these lifts while recovering unless medically cleared.</p></section>'+
  stepChecklist()+def.exercises.map(name=>exercise(name)).join('')+restWidget()+sprint();
 }
-function view(){const def=definition();if(!def)return '';return def.kind==='timed'?timedView(def):liftView(def)}
+function view(){const def=definition();if(!def)return '';return def.kind==='mixed'?timedView(def)+ '<section><h3>Fictional strength & core entries</h3><p>Enter sample values only. For plank, use the reps field as seconds.</p></section>'+def.exercises.map(name=>exercise(name)).join('')+restWidget()+sprint():def.kind==='timed'?timedView(def):liftView(def)}
 function picker(){
  if(!state.demo)return '';
- return '<section class="demo-day-selector"><h3>🧪 Demo workout days</h3><p>Choose a fictional test session. Your Real Mode workouts are unaffected.</p><div class="demo-day-buttons">'+
- Object.entries(demoDays).map(([d,item])=>'<button type="button" class="'+(date===d?'demo-selected':'')+'" onclick="AthleteCatalog.choose(\''+d+'\')">'+item.emoji+' '+esc(item.kind==='timed'?'Run timers · 15 sec':'Lift & log')+'<small>'+esc(d)+'</small></button>').join('')+'</div></section>';
+ return '<section class="demo-day-selector"><h3>🧪 Feature demo</h3><p>One fictional test session. Your Real Mode workouts are unaffected.</p><div class="demo-day-buttons">'+
+ Object.entries(demoDays).map(([d,item])=>'<button type="button" class="'+(date===d?'demo-selected':'')+'" onclick="AthleteCatalog.choose(\''+d+'\')">'+item.emoji+' '+esc('All features · 30 sec timers')+'<small>'+esc(d)+'</small></button>').join('')+'</div></section>';
 }
 function choose(d){if(!state.demo||!demoDays[d])return;window.AthleteTimer?.pause?.();date=d;window.AthleteFlow?.leave?.('Workout');tab='Workout';render()}
-window.AthleteCatalog={demoDays,definition,timerConfig,checkStage,input,view,picker,choose};
+window.AthleteCatalog={demoDate:'2026-12-03',demoDays,definition,timerConfig,checkStage,input,view,picker,choose};
 })();
