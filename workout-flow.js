@@ -24,7 +24,7 @@ function hasWork(r){
  const hasSprints=(r.sprints||[]).some(s=>s&&s.d&&s.t);
  const n=r.notes||{};
  const hasCardio=Object.keys(n).some(k=>k.startsWith('cardio:')&&(n[k]==='yes'||(n[k]!==''&&n[k]!==null&&n[k]!==undefined&&!k.startsWith('cardio:stage-'))));
- const hasDemo=Object.keys(n).some(k=>k.startsWith('demo-step-')&&n[k]==='done');
+ const hasDemo=Object.keys(n).some(k=>(k.startsWith('demo-step-')&&n[k]==='done')||(k.startsWith('demo:stage-run-')&&n[k]==='yes'));
  return hasSets||hasSprints||hasCardio||hasDemo;
 }
 function finished(){return getRec().notes?.['session:completed']==='yes'}
