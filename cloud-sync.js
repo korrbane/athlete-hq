@@ -81,6 +81,33 @@ async function sync(){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!dataPresent(local))continue;
     var theirs=byKey[key];
     if(!theirs){await upload(m,d,local);sent++;delete conflicts[key];continue}
+    // Demo reset is an intentional whole-session replacement. Normal field-level
+    // merge would otherwise resurrect old completed stages and session:completed.
+    // Compare reset generations; a newer explicit reset supersedes prior content.
+    if(m==='sample'&&local.notes?.['demo:reset_at']){
+     var localReset=String(local.notes['demo:reset_at']);
+     var remoteReset=String(theirs.payload?.notes?.['demo:reset_at']||'');
+     if(localReset>remoteReset){
+      var latest=cloneValue(state[m][d]);
+      if(latest?.notes?.['demo:reset_at']===localReset){
+       if(!same(latest,theirs.payload)){await upload(m,d,latest);sent++;}
+       else updateBaseline(key,latest);
+       delete conflicts[key];
+       continue;
+      }
+      syncPending=true;
+      continue;
+     }
+     if(remoteReset>localReset){
+      // A different device made a more recent explicit reset. Apply it as
+      // a whole-session snapshot rather than restoring older checklist values.
+      if(same(state[m][d],local)){state[m][d]=cloneValue(theirs.payload);received++;}
+      else syncPending=true;
+      updateBaseline(key,theirs.payload);
+      delete conflicts[key];
+      continue;
+     }
+    }
     var base=baseline[key],issues=[];
     var joined=mergeFields(base,local,theirs.payload,issues,'');
     if(issues.length){
