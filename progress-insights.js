@@ -13,10 +13,13 @@ let category=null,selected=null,metric='max',showHistory=false,priorMode=null;
 const bench=['Bench press','Incline bench press','Dumbbell bench press','Overhead press','Seated cable row','Pull-up','Lat pulldown'];
 const legs=['Squat','Deadlift','Romanian deadlift','Leg press','Split squat','Lunge','Leg curl','Calf raise'];
 const power=['Power clean','Hang clean','Power snatch','Clean & jerk','Box jump','Push press'];
+const core=['Plank','Side plank','Dead bug','Bird dog','Reverse crunch','Cable crunch','Pallof press','Hollow hold','Hanging knee raise','Russian twist'];
+const timedCore=name=>/plank|hold|wall sit/.test(lower(name));
 const group={
  upper:{emoji:'💪🏋️',title:'Upper Body',sub:'Pressing, pulling and upper-body strength'},
  lower:{emoji:'🦵🏋️',title:'Lower Body',sub:'Squats, hinges and leg strength'},
  power:{emoji:'⚡🏋️',title:'Power & Explosive',sub:'Olympic lifts, jumps and power'},
+ core:{emoji:'🧱🔥',title:'Core & Abs',sub:'Core strength, stability and control'},
  cardio:{emoji:'🏃💨',title:'Cardio',sub:'Running intervals, distance and effort'},
  speed:{emoji:'🏁⚡',title:'Speed',sub:'Sprint distances and recorded times'},
  recovery:{emoji:'🌿💤',title:'Recovery',sub:'Sleep and energy check-ins'},
@@ -26,11 +29,12 @@ function modeCheck(){const mode=state.demo?'demo':'real';if(priorMode!==mode){ca
 function sortGroup(name){
  const s=lower(name);
  if(/clean|snatch|explosive|power|jump|plyo|jerk|high pull|throw/.test(s))return 'power';
+ if(/plank|crunch|dead bug|bird dog|pallof|hollow|sit.up|knee raise|leg raise|russian twist|ab wheel|core|anti.rotation/.test(s))return 'core';
  if(/squat|deadlift|leg|lunge|calf|hamstring|glute|hip|quad|split squat|step.up|rdl/.test(s))return 'lower';
  return 'upper';
 }
 function namesFor(cat){
- const base=cat==='upper'?bench:cat==='lower'?legs:power;
+ const base=cat==='upper'?bench:cat==='lower'?legs:cat==='core'?core:power;
  const names=new Set(base);
  for(const d of dates())for(const name of Object.keys(data()[d]?.sets||{}))if(sortGroup(name)===cat)names.add(name);
  return [...names].sort((a,b)=>{
@@ -45,6 +49,18 @@ function strength(name){
   const sets=(data()[date]?.sets||{})[name]||[];
   const valid=sets.map(s=>({w:numeric(s?.w),r:numeric(s?.r)})).filter(s=>s.w!==null&&s.r!==null&&s.r>0);
   if(valid.length)out.push({date,max:Math.max(...valid.map(s=>s.w)),volume:valid.reduce((sum,s)=>sum+s.w*s.r,0),reps:valid.reduce((sum,s)=>sum+s.r,0),sets:valid.length});
+ }
+ return out;
+}
+function coreResults(name){
+ const out=[],hold=timedCore(name);
+ for(const date of dates()){
+  const sets=(data()[date]?.sets||{})[name]||[];
+  // Existing strength records store repetitions in r. For timed holds,
+  // that same value represents seconds. Bodyweight sets need no weight.
+  const valid=sets.map(set=>numeric(set?.r??set?.seconds)).filter(v=>v!==null&&v>0);
+  if(!valid.length)continue;
+  out.push({date,best:Math.max(...valid),total:valid.reduce((a,b)=>a+b,0),sets:valid.length,unit:hold?'sec':'reps'});
  }
  return out;
 }
@@ -92,6 +108,7 @@ function overview(){
  for(const [id,g] of Object.entries(group)){
   let foot='';
   if(id==='upper'||id==='lower'||id==='power')foot=namesFor(id).filter(n=>strength(n).length).length+' lifts with results';
+  if(id==='core')foot=namesFor('core').filter(n=>coreResults(n).length).length+' exercises with results';
   if(id==='cardio')foot=cardio().length+' logged days';
   if(id==='speed')foot=distances().filter(d=>sprints(d).length).length+' recorded distances';
   if(id==='recovery')foot=recovery().length+' check-in days';
@@ -103,11 +120,11 @@ function overview(){
 function categoryView(){
  const g=group[category];if(!g){category=null;return overview()}
  let out=nav()+intro(g.title,g.sub,g.emoji);
- if(category==='upper'||category==='lower'||category==='power'){
+ if(category==='upper'||category==='lower'||category==='power'||category==='core'){
   const names=namesFor(category);
-  out+='<p class="progress-list-intro">Choose a lift to view its best logged result, session history and a simple progress graph.</p><div class="progress-lift-list">';
-  for(const name of names){const rows=strength(name),best=rows.length?fmt(Math.max(...rows.map(r=>r.max)))+' lb':'Not logged yet';
-   out+=tile('lift:'+name,category==='upper'?'🏋️':category==='lower'?'🦵':'⚡',name,rows.length?rows.length+' dated session'+(rows.length===1?'':'s'):'No entries yet',best);
+  out+='<p class="progress-list-intro">'+(category==='core'?'Select a core exercise to review recorded reps or hold time. No results appear until logged.':'Choose a lift to view its best logged result, session history and a simple progress graph.')+'</p><div class="progress-lift-list">';
+  for(const name of names){const rows=category==='core'?coreResults(name):strength(name),best=rows.length?(category==='core'?fmt(Math.max(...rows.map(r=>r.best)))+(timedCore(name)?' sec':' reps'):fmt(Math.max(...rows.map(r=>r.max)))+' lb'):'Not logged yet';
+   out+=tile((category==='core'?'core:':'lift:')+name,category==='upper'?'🏋️':category==='lower'?'🦵':category==='core'?'🧱':'⚡',name,rows.length?rows.length+' dated session'+(rows.length===1?'':'s'):'No entries yet',best);
   }
   return out+'</div>';
  }
@@ -176,6 +193,16 @@ function liftDetail(name){
  '<section class="progress-chart-panel"><h3>What would you like to track?</h3><p class="progress-metric-help">'+esc(explainer)+'</p>'+valuesSelector([['max','Heaviest set'],['volume','Total weight moved'],['reps','Repetitions']])+chart(rows,metric,unit)+'</section>'+
  listHistory(rows,r=>fmt(r.max)+' lb highest · '+r.sets+' sets · '+fmt(r.reps)+' reps');
 }
+function coreDetail(name){
+ const rows=coreResults(name),hold=timedCore(name),unit=hold?'seconds':'reps',best=rows.length?Math.max(...rows.map(x=>x.best)):null;
+ if(!['max','total'].includes(metric))metric='max';
+ const options=hold?[['max','Longest hold'],['total','Total hold time']]:[['max','Most reps in a set'],['total','Total reps']];
+ const text=metric==='max'?(hold?'Longest recorded hold on each date.':'Most repetitions in one set on each date.'):(hold?'Seconds held across all sets that day.':'Repetitions added across all sets that day.');
+ return intro(name,'Track '+(hold?'hold duration in seconds':'repetitions')+' from your logged core sessions. No workout targets are assumed.','🧱')+
+ stats([['Best '+(hold?'hold':'set'),best!==null?fmt(best)+' '+(hold?'sec':'reps'):'—'],['Days logged',rows.length]])+
+ '<section class="progress-chart-panel"><h3>Your core progress</h3><p class="progress-metric-help">'+esc(text)+'</p>'+valuesSelector(options)+chart(rows,metric==='max'?'best':'total',unit)+'</section>'+
+ listHistory(rows,r=>fmt(r.best)+' '+(hold?'sec best hold':'reps best set')+' · '+r.sets+' set'+(r.sets===1?'':'s'));
+}
 function sprintDetail(distance){
  const rows=sprints(distance),best=rows.length?Math.min(...rows.map(r=>r.time)):null;
  return intro(distance+' sprint times','Lower times mean faster performance; each dot represents the quickest logged attempt that day.','🏁')+
@@ -204,6 +231,7 @@ function recoveryDetail(key){
 function detail(){
  let content='';
  if(selected.startsWith('lift:'))content=liftDetail(selected.slice(5));
+ else if(selected.startsWith('core:'))content=coreDetail(selected.slice(5));
  else if(selected.startsWith('sprint:'))content=sprintDetail(selected.slice(7));
  else if(selected.startsWith('cardio:'))content=cardioDetail(selected.slice(7));
  else if(selected.startsWith('recovery:'))content=recoveryDetail(selected.slice(9));
@@ -212,7 +240,7 @@ function detail(){
 function renderProgress(){modeCheck();return selected?detail():category?categoryView():overview()}
 function open(id){
  modeCheck();if(id.startsWith('group:')){category=id.slice(6);selected=null}
- else if(id.startsWith('lift:')){selected=id;metric='max'}
+ else if(id.startsWith('lift:')||id.startsWith('core:')){selected=id;metric='max'}
  else if(id.startsWith('sprint:')){selected=id}
  else if(id.startsWith('cardio:')||id.startsWith('recovery:')){selected=id}
  showHistory=false;
@@ -226,5 +254,5 @@ function back(){
 function changeMetric(value){metric=value;if(typeof render==='function')render()}
 function toggleHistory(){showHistory=!showHistory;if(typeof render==='function')render()}
 function reset(){category=null;selected=null;showHistory=false;metric='max'}
-window.AthleteInsights={render:renderProgress,open,back,metric:changeMetric,toggleHistory,reset,debug:{strength,sprints,cardio,recovery,chart,sortGroup,namesFor}};
+window.AthleteInsights={render:renderProgress,open,back,metric:changeMetric,toggleHistory,reset,debug:{strength,coreResults,sprints,cardio,recovery,chart,sortGroup,namesFor}};
 })();
