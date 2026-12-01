@@ -13,14 +13,14 @@ function extract(d,record){
  })).filter(x=>x.sets.length);
  const sprints=(record.sprints||[]).filter(x=>hasValue(x.d)&&hasValue(x.t)).map(x=>({d:x.d,t:x.t}));
  const notes=record.notes||{};
- const stages=Object.keys(notes).filter(k=>(k.startsWith('cardio:stage-')||k.startsWith('demo-step-'))&&(notes[k]==='yes'||notes[k]==='done')).length;
+ const stages=Object.keys(notes).filter(k=>(k.startsWith('cardio:stage-')||k.startsWith('demo-step-')||k.startsWith('demo:stage-run-'))&&(notes[k]==='yes'||notes[k]==='done')).length;
  const cardio=cardioKeys.filter(k=>hasValue(notes['cardio:'+k])).map(k=>({key:k,value:notes['cardio:'+k]}));
  const done=notes['session:completed']==='yes';
  const hasTraining=sets.length>0||sprints.length>0||stages>0||cardio.length>0||done;
  if(!hasTraining)return null;
  const exerciseCount=sets.length,setCount=sets.reduce((n,x)=>n+x.sets.length,0);
  const isCardio=cardio.length>0||Object.keys(notes).some(k=>k.startsWith('cardio:stage-'));
- const title=isCardio?'Return to Running 01':exerciseCount?'Strength training':sprints.length?'Sprint session':state.demo?'Guided demo session':'Workout session';
+ const title=state.demo&&d==='2026-12-02'?'Return to Running · Demo':state.demo&&d==='2026-12-01'?'Strength Lab · Demo':isCardio?'Return to Running 01':exerciseCount?'Strength training':sprints.length?'Sprint session':state.demo?'Guided demo session':'Workout session';
  const chips=[];
  if(setCount)chips.push(setCount+' set'+(setCount===1?'':'s')+' · '+exerciseCount+' exercise'+(exerciseCount===1?'':'s'));
  if(sprints.length)chips.push(sprints.length+' sprint time'+(sprints.length===1?'':'s'));
