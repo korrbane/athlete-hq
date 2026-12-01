@@ -7,6 +7,49 @@ const currentDate=()=>typeof date==='string'?date:'';
 const appVisible=()=>!document.hidden;
 let timer={index:-1,remaining:0,running:false,deadline:0,pausedForBackground:false};
 let interval=null;
+let wakeSentinel=null,wakeRequest=null,wakeGeneration=0,wakeState='off';
+function wakeMessage(){
+ const e=document.getElementById('cardio-screen-awake');
+ if(!e)return;
+ e.textContent= wakeState==='active'?'☀️ Screen kept awake while the timer runs.':
+ wakeState==='requesting'?'⏳ Requesting permission to keep the screen awake…':
+ wakeState==='unsupported'?'⚠️ This iPhone/browser cannot keep the screen awake from the app. Your timer may pause if the screen locks.':
+ wakeState==='denied'?'⚠️ iPhone did not allow screen awake mode. Check Low Power Mode, keep the app visible, and try again.':
+ wakeState==='released'?'⚠️ Screen awake mode was interrupted by iOS. Keep the app open and check the countdown.':
+ timer.running?'☀️ Timer active. Checking screen awake availability…':'Screen awake mode is off while the timer is paused.';
+}
+function releaseWake(){
+ ++wakeGeneration;
+ const previous=wakeSentinel;
+ wakeSentinel=null;wakeState='off';
+ if(previous&&typeof previous.release==='function')Promise.resolve(previous.release()).catch(()=>{});
+ wakeMessage();
+}
+function acquireWake(){
+ if(!timer.running||!canShow()||!appVisible())return;
+ if(!navigator.wakeLock||typeof navigator.wakeLock.request!=='function'){
+  wakeState='unsupported';wakeMessage();return;
+ }
+ if(wakeSentinel&&!wakeSentinel.released){wakeState='active';wakeMessage();return}
+ if(wakeRequest)return;
+ const generation=++wakeGeneration;wakeState='requesting';wakeMessage();
+ const request=Promise.resolve().then(()=>navigator.wakeLock.request('screen')).then(sentinel=>{
+  if(generation!==wakeGeneration||!timer.running||!canShow()||!appVisible()){
+   if(sentinel&&typeof sentinel.release==='function')return Promise.resolve(sentinel.release()).catch(()=>{});
+   return;
+  }
+  wakeSentinel=sentinel;wakeState='active';
+  if(typeof sentinel.addEventListener==='function')sentinel.addEventListener('release',()=>{
+   if(wakeSentinel!==sentinel)return;
+   wakeSentinel=null;wakeState=timer.running?'released':'off';wakeMessage();
+  });
+ }).catch(()=>{if(generation===wakeGeneration)wakeState='denied'}).finally(()=>{
+  if(wakeRequest===request)wakeRequest=null;
+  wakeMessage();
+ });
+ wakeRequest=request;
+}
+
 try{const saved=JSON.parse(sessionStorage.getItem(KEY)||'null');if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&Number.isFinite(saved.remaining)&&saved.remaining>=0)timer={...timer,index:saved.index,remaining:saved.remaining,running:false,pausedForBackground:!!saved.running||!!saved.pausedForBackground}}catch(e){}
 function stages(){return window.AthleteCardio?.stages||[]}
 function canShow(){return typeof state!=='undefined'&&!state.demo&&currentDate()===DATE&&typeof tab==='string'&&tab==='Workout'}
@@ -17,7 +60,7 @@ function stopTick(){if(interval!==null){clearInterval(interval);interval=null}}
 function beginTick(){stopTick();interval=setInterval(tick,250)}
 function pause(background=false){
  if(!timer.running)return;
- timer.remaining=left();timer.running=false;timer.deadline=0;timer.pausedForBackground=background;stopTick();store();sync();
+ timer.remaining=left();timer.running=false;timer.deadline=0;timer.pausedForBackground=background;stopTick();releaseWake();store();sync();
 }
 function start(i){
  if(!canShow()||!appVisible()||!Number.isInteger(i)||i<0||i>=stages().length)return;
@@ -26,7 +69,7 @@ function start(i){
  else if(timer.remaining<=0){timer.remaining=stages()[i][0]*60000}
  timer.running=true;timer.pausedForBackground=false;
  timer.deadline=Date.now()+timer.remaining;
- store();beginTick();sync();
+ store();beginTick();acquireWake();sync();
 }
 function toggle(i){
  if(!canShow())return;
@@ -35,7 +78,7 @@ function toggle(i){
 }
 function reset(i){
  if(!canShow()||!Number.isInteger(i)||i<0||i>=stages().length)return;
- stopTick();
+ stopTick();releaseWake();
  timer={index:i,remaining:stages()[i][0]*60000,running:false,deadline:0,pausedForBackground:false};
  store();sync();
 }
@@ -58,7 +101,7 @@ function tick(){
  let next=-1;
  for(let i=done+1;i<stages().length;i++){if(checks['cardio:stage-run-'+i]!=='yes'){next=i;break}}
  if(next===-1){
-  timer.index=done;timer.remaining=0;timer.running=false;store();sync();
+  timer.index=done;timer.remaining=0;timer.running=false;releaseWake();store();sync();
   const msg=document.getElementById('cardio-timer-notice');if(msg)msg.textContent='All timed stages finished. Review and save your workout log.';
   return;
  }
@@ -77,7 +120,7 @@ function stage(i,block){
  '<div class="timed-stage-buttons"><button type="button" id="cardio-timer-play-'+i+'" class="timed-stage-main" onclick="AthleteTimer.toggle('+i+')">'+label+'</button><button type="button" onclick="AthleteTimer.reset('+i+')">Reset</button></div></div>';
 }
 function sync(){
- if(!canShow()){if(timer.running)pause(true);return}
+ if(!canShow()){if(timer.running)pause(true);else if(wakeSentinel)releaseWake();return}
  for(let i=0;i<stages().length;i++){
   const readout=document.getElementById('cardio-timer-'+i);
   const button=document.getElementById('cardio-timer-play-'+i);
@@ -91,6 +134,7 @@ function sync(){
  }
  const notice=document.getElementById('cardio-timer-notice');
  if(notice&&timer.pausedForBackground)notice.textContent='Timer paused because the app went into the background. Tap Resume when you are ready.';
+ wakeMessage();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);else sync()});
 window.addEventListener('pagehide',()=>{if(timer.running)pause(true)});
