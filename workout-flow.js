@@ -31,7 +31,7 @@ function finished(){return getRec().notes?.['session:completed']==='yes'}
 function kind(){
  const rec=getRec(),exercise=Object.keys(rec.sets||{}).filter(k=>Array.isArray(rec.sets[k])&&rec.sets[k].some(s=>s&&((s.w??'')!==''||(s.r??'')!=='')));
  const combined=exercise.join(' ').toLowerCase();
- if(state.demo)return {emoji:'🏋️🧪',title:'Training Demo',type:'Demo workout',focus:'Practice your session checklist and workout logs with fictional data.',detail:'Explore strength, sprints, checkboxes, and timers without treating demo sets as real workouts.'};
+ if(state.demo){const demo=window.AthleteCatalog?.definition();if(demo)return demo;return {emoji:'🧪',title:'Training Demo',type:'Demo workout',focus:'Choose a demo date to try the app.',detail:'Fictional entries only.'}}
  if(date==='2026-11-30'||Object.keys(rec.notes||{}).some(k=>k.startsWith('cardio:')))return {emoji:'🏃⚡',title:'Return to Running 01',type:'Speed-endurance day',focus:'Controlled running intervals, smooth breathing, steady mechanics, and relaxed recoveries.',detail:'Focus on consistent, repeatable effort rather than an all-out sprint. Return-to-running requires specific medical clearance while your hand is healing.'};
  if(exercise.length){
   const power=/clean|snatch|jump|power|plyo|push press|high pull|explosive/.test(combined);
@@ -46,7 +46,7 @@ function isWorkoutActive(){return currentPage()==='workout'}
 function card(){
  const k=kind(),done=finished(),logged=hasWork(getRec());
  const status=done?'<span class="guided-badge done">✓ Completed</span>':logged?'<span class="guided-badge logged">● In progress / logged</span>':'<span class="guided-badge planned">TODAY’S SESSION</span>';
- return '<section class="guided-day-card'+(done?' guided-day-completed':'')+'"><div class="guided-day-head">'+status+'<span class="guided-day-type">'+esc(k.type)+'</span></div>'+
+ return (state.demo?(window.AthleteCatalog?.picker()||''):'')+'<section class="guided-day-card'+(done?' guided-day-completed':'')+'"><div class="guided-day-head">'+status+'<span class="guided-day-type">'+esc(k.type)+'</span></div>'+
  '<div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><p class="guided-card-focus">'+esc(k.focus)+'</p>'+
  '<div class="guided-day-actions">'+
  (done?'<button class="primary" type="button" onclick="AthleteFlow.openSaved()">✓ View Completed Workout</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>':
@@ -66,7 +66,7 @@ function prep(){
 }
 function workout(){
  const k=kind();
- const body=state.demo?demoWorkout():(dayStatus(date)==='cardio'?(window.AthleteCardio?.view(date)||emptyWorkoutCard()):emptyWorkoutCard());
+ const body=state.demo?(window.AthleteCatalog?.view()||demoWorkout()):(dayStatus(date)==='cardio'?(window.AthleteCardio?.view(date)||emptyWorkoutCard()):emptyWorkoutCard());
  return '<section class="guided-workout-header"><div class="guided-steps"><span>✓ Prepare</span><span class="guided-current">2 · Train</span><span>3 · Saved</span></div><div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><span class="guided-workout-kind">'+esc(k.type)+'</span><p>'+esc(k.detail)+'</p><div class="guided-focus"><b>Focus today</b><span>'+esc(k.focus)+'</span></div></section>'+
  body+
  '<section class="guided-save-panel"><div class="guided-save-head"><span aria-hidden="true">💾</span><div><h3>Finish & save your session</h3><p>Your workout stays editable, even after you finish.</p></div></div>'+
@@ -74,12 +74,34 @@ function workout(){
  '<button type="button" class="primary" onclick="AthleteFlow.finish()">✓ Finish & Save Workout</button><button type="button" onclick="AthleteFlow.home()">Back to workout home</button><small>Records save locally as you log. Finishing marks the session complete; cloud sync may still be pending.</small></section>';
 }
 function summary(){
- const rec=getRec(),notes=rec.notes||{},exercises=Object.entries(rec.sets||{}).filter(([_,sets])=>sets?.some(s=>s&&(s.w!==''||s.r!==''))).length,
- sets=Object.values(rec.sets||{}).flat().filter(s=>s&&(s.w!==''||s.r!=='' )).length,sprints=(rec.sprints||[]).length,
- minutes=notes['cardio:minutes'];
- return '<div class="guided-summary-stats">'+
- '<div><b>'+exercises+'</b><small>Exercises</small></div><div><b>'+sets+'</b><small>Sets logged</small></div><div><b>'+sprints+'</b><small>Sprint entries</small></div>'+
- (minutes!==undefined&&String(minutes).trim()!==''?'<div><b>'+esc(minutes)+'</b><small>Cardio minutes</small></div>':'')+'</div>';
+ const rec=getRec(),notes=rec.notes||{},def=window.AthleteCatalog?.definition(),exerciseEntries=Object.entries(rec.sets||{}).filter(([name,items])=>Array.isArray(items)&&items.some(s=>s&&((s.w??'')!==''||(s.r??'')!=='')));
+ const sets=exerciseEntries.flatMap(([_,items])=>items.filter(s=>s&&((s.w??'')!==''||(s.r??'')!=='')));
+ const pairs=sets.filter(s=>s.w!==''&&s.w!==undefined&&s.r!==''&&s.r!==undefined&&Number.isFinite(Number(s.w))&&Number.isFinite(Number(s.r)));
+ const sprintRows=(rec.sprints||[]).filter(x=>x&&x.d&&x.t),prefix=window.AthleteCatalog?.timerConfig()?.prefix||'cardio:stage-run-';
+ const stageCount=Object.keys(notes).filter(key=>key.startsWith(prefix)&&notes[key]==='yes').length;
+ const cardioMinutes=notes['cardio:minutes'],distance=notes['cardio:distance'],effort=notes['cardio:effort'];
+ const kind=state.demo?def?.kind:date==='2026-11-30'||Object.keys(notes).some(k=>k.startsWith('cardio:'))?'timed':exerciseEntries.length?'strength':sprintRows.length?'sprint':'other';
+ const metrics=[];
+ if(kind==='strength'){
+  if(exerciseEntries.length)metrics.push([exerciseEntries.length,'Exercises']);
+  if(sets.length)metrics.push([sets.length,'Sets logged']);
+  if(pairs.length){
+   const reps=pairs.reduce((sum,x)=>sum+Number(x.r),0),volume=pairs.reduce((sum,x)=>sum+Number(x.w)*Number(x.r),0);
+   metrics.push([reps,'Reps logged'],[Number(volume.toFixed(1)),'Volume (lb × reps)']);
+  }
+  if(sprintRows.length)metrics.push([sprintRows.length,'Sprint entries']);
+ }else if(kind==='timed'){
+  if(stageCount)metrics.push([stageCount,'Intervals completed']);
+  if(cardioMinutes!==undefined&&String(cardioMinutes).trim()!=='')metrics.push([cardioMinutes,'Cardio minutes']);
+  if(distance!==undefined&&String(distance).trim()!=='')metrics.push([distance,'Miles recorded']);
+  if(effort!==undefined&&String(effort).trim()!=='')metrics.push([effort+'/10','Effort rating']);
+ }else if(kind==='sprint'){
+  if(sprintRows.length)metrics.push([sprintRows.length,'Sprint entries']);
+  const best=Math.min(...sprintRows.map(x=>Number(x.t)).filter(x=>Number.isFinite(x)&&x>0));
+  if(Number.isFinite(best))metrics.push([best+' s','Fastest time']);
+ }
+ if(!metrics.length)metrics.push(['✓','Session completed']);
+ return '<div class="guided-summary-stats">'+metrics.map(([value,label])=>'<div><b>'+esc(value)+'</b><small>'+esc(label)+'</small></div>').join('')+'</div>';
 }
 function saved(){
  const k=kind();
