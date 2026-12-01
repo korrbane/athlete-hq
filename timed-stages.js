@@ -11,12 +11,73 @@ const appVisible=()=>!document.hidden;
 let timer={index:-1,remaining:0,running:false,deadline:0,pausedForBackground:false};
 let interval=null;
 let lastCueSecond=null;
-let cueEnabled=false,audioContext=null,audioWarn='';
-try{cueEnabled=localStorage.getItem('athlete-hq-timer-cues')==='on'}catch(e){}
-function setCues(flag){cueEnabled=!!flag;try{localStorage.setItem('athlete-hq-timer-cues',cueEnabled?'on':'off')}catch(e){};lastCueSecond=null;if(cueEnabled)initAudio();cueStatus()}
-function cueStatus(){const el=document.getElementById('cardio-audio-status');if(el)el.textContent=audioWarn||(cueEnabled?'Gentle countdown cues on. iOS may still change music playback or volume.':'Cues off — your music will not be affected by the timer sound.');const toggle=document.getElementById('cardio-audio-toggle');if(toggle)toggle.checked=cueEnabled}
-function initAudio(){if(!cueEnabled)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient';const Context=window.AudioContext||window.webkitAudioContext;if(!Context){audioWarn='This browser does not support countdown sounds.';return}if(!audioContext)audioContext=new Context();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})}catch(e){audioWarn='Audio may not be available on this device.'}}
-function playCue(){if(!cueEnabled||!appVisible())return;try{if(!audioContext||audioContext.state!=='running')return;const osc=audioContext.createOscillator(),volume=audioContext.createGain(),t=audioContext.currentTime;osc.type='sine';osc.frequency.value=740;volume.gain.setValueAtTime(0.0001,t);volume.gain.exponentialRampToValueAtTime(0.045,t+0.015);volume.gain.exponentialRampToValueAtTime(0.0001,t+0.11);osc.connect(volume);volume.connect(audioContext.destination);osc.start(t);osc.stop(t+0.12)}catch(e){audioWarn='Sound could not play; follow the visual countdown.';cueStatus()}}
+let cueEnabled=false,audioContext=null,audioWarn='',cueVolume=0.14;
+try{cueEnabled=localStorage.getItem('athlete-hq-timer-cues')==='on';const stored=Number(localStorage.getItem('athlete-hq-timer-volume'));if(stored>=0.06&&stored<=0.28)cueVolume=stored}catch(e){}
+function setCues(flag){
+ cueEnabled=!!flag;try{localStorage.setItem('athlete-hq-timer-cues',cueEnabled?'on':'off')}catch(e){}
+ lastCueSecond=null;
+ if(cueEnabled)initAudio();
+ audioWarn='';cueStatus();
+}
+function setVolume(value){
+ const n=Number(value);if(!Number.isFinite(n))return;
+ cueVolume=Math.min(0.28,Math.max(0.06,n/100));
+ try{localStorage.setItem('athlete-hq-timer-volume',String(cueVolume))}catch(e){}
+ cueStatus();
+}
+function cueStatus(){
+ const el=document.getElementById('cardio-audio-status');
+ if(el)el.textContent=audioWarn||(cueEnabled?'Countdown sounds enabled. Tap Test Beep to verify your iPhone audio and music mix.':'Countdown sounds off. Enable them, then tap Test Beep to hear a sample.');
+ const toggle=document.getElementById('cardio-audio-toggle');if(toggle)toggle.checked=cueEnabled;
+ const volume=document.getElementById('cardio-audio-volume');if(volume)volume.value=String(Math.round(cueVolume*100));
+ const volumeLabel=document.getElementById('cardio-audio-volume-label');if(volumeLabel)volumeLabel.textContent=Math.round(cueVolume*100)+'%';
+}
+function initAudio(){
+ if(!cueEnabled)return null;
+ try{
+  // Ambient requests mixing instead of exclusive playback, when supported.
+  if(navigator.audioSession)navigator.audioSession.type='ambient';
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context){audioWarn='Audio is not supported by this browser.';cueStatus();return null}
+  if(!audioContext||audioContext.state==='closed')audioContext=new Context();
+  if(audioContext.state!=='running'&&typeof audioContext.resume==='function'){
+   // Call resume() directly in a user's tap handler (not in a deferred promise)
+   const promise=audioContext.resume();
+   if(promise&&typeof promise.catch==='function')promise.catch(()=>{audioWarn='iPhone blocked audio. Try Test Beep with the app open.';cueStatus()});
+  }
+  return audioContext;
+ }catch(e){audioWarn='This browser could not start audio. Try opening Athlete HQ in Safari.';cueStatus();return null}
+}
+function playCue(test=false){
+ if(!cueEnabled||!appVisible())return false;
+ try{
+  const ctx=audioContext;
+  if(!ctx||ctx.state!=='running'){if(test){audioWarn='Sound is still blocked. Check Silent Mode, media volume and your audio output, then tap Test Beep again.';cueStatus()}return false}
+  // Softer envelope avoids startling; dual tones are more audible over music.
+  const t=ctx.currentTime;
+  for(const [frequency,gainRatio] of [[880,1],[1175,0.38]]){
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.value=frequency;
+   gain.gain.setValueAtTime(0.0001,t);
+   gain.gain.exponentialRampToValueAtTime(Math.max(0.0002,cueVolume*gainRatio),t+0.02);
+   gain.gain.exponentialRampToValueAtTime(0.0001,t+0.20);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+0.21);
+  }
+  if(test){audioWarn='Test beep sent. If you did not hear it, try turning off Silent Mode and adjusting your phone/media volume.';cueStatus()}
+  return true;
+ }catch(e){audioWarn='Audio could not play on this device.';cueStatus();return false}
+}
+function testSound(){
+ if(!cueEnabled)setCues(true);
+ audioWarn='';
+ const ctx=initAudio();
+ if(!ctx)return;
+ if(ctx.state==='running'){playCue(true);return}
+ // iOS may need a tap to unlock or resume audio; do not claim success if blocked.
+ if(typeof ctx.resume==='function'){
+  Promise.resolve(ctx.resume()).then(()=>playCue(true)).catch(()=>{audioWarn='iPhone blocked the sample. Check Silent Mode and tap Test Beep again.';cueStatus()});
+ }else{audioWarn='Your browser did not enable sound.';cueStatus()}
+}
 function cueTick(){if(!timer.running||!cueEnabled||!appVisible())return;const s=Math.ceil(left()/1000),key=timer.index+':'+s;if(s>=1&&s<=5&&key!==lastCueSecond){lastCueSecond=key;playCue()}}
 function centerStage(i){if(!canShow()||!appVisible())return;const target=document.getElementById('cardio-stage-'+i)||document.getElementById('cardio-timer-'+i);if(target&&typeof target.scrollIntoView==='function')target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})}
 
@@ -190,6 +251,6 @@ function clearDemoDay(day){
  }
  if(activeIdentity===identity)sync();
 }
-window.AthleteTimer={stage,toggle,reset,clearDemoDay,sync,start,pause,setCues,cueSettings:()=>cueEnabled,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
+window.AthleteTimer={stage,toggle,reset,clearDemoDay,sync,start,pause,setCues,setVolume,testSound,cueSettings:()=>cueEnabled,cueVolume:()=>cueVolume,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
 if(typeof render==='function')render();
 })();
