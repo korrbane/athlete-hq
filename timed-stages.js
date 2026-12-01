@@ -2,6 +2,9 @@
 'use strict';
 const KEY='athlete-hq-stage-timer-v1';
 const DATE='2026-11-30';
+const config=()=>window.AthleteCatalog?.timerConfig()||(!state.demo&&currentDate()===DATE?{stages:window.AthleteCardio?.stages||[],unit:'minutes',prefix:'cardio:stage-run-',mode:'real',date:DATE}:null);
+const timerIdentity=()=>{const c=config();return c?c.mode+':'+c.date:''};
+let activeIdentity='';
 const pretty=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const currentDate=()=>typeof date==='string'?date:'';
 const appVisible=()=>!document.hidden;
@@ -60,10 +63,26 @@ function acquireWake(){
  wakeRequest=request;
 }
 
-try{const saved=JSON.parse(sessionStorage.getItem(KEY)||'null');if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&Number.isFinite(saved.remaining)&&saved.remaining>=0){const running=!!saved.running&&Number.isFinite(saved.deadline)&&saved.deadline>0;timer={...timer,index:saved.index,remaining:saved.remaining,running,deadline:running?saved.deadline:0,pausedForBackground:!running&&(!!saved.running||!!saved.pausedForBackground)}}}catch(e){}
-function stages(){return window.AthleteCardio?.stages||[]}
-function canShow(){return typeof state!=='undefined'&&!state.demo&&currentDate()===DATE&&typeof tab==='string'&&tab==='Workout'&&(!window.AthleteFlow||window.AthleteFlow.isWorkoutActive())}
-function store(){try{sessionStorage.setItem(KEY,JSON.stringify({index:timer.index,remaining:timer.remaining,running:timer.running,deadline:timer.deadline,pausedForBackground:timer.pausedForBackground}))}catch(e){}}
+function hydrateTimer(){
+ const identity=timerIdentity();
+ if(activeIdentity===identity)return;
+ stopTick();releaseWake();activeIdentity=identity;
+ timer={index:-1,remaining:0,running:false,deadline:0,pausedForBackground:false};
+ if(!identity)return;
+ try{let raw=sessionStorage.getItem(KEY+':'+identity);
+  if(!raw&&identity==='real:'+DATE)raw=sessionStorage.getItem(KEY);
+  const saved=JSON.parse(raw||'null');
+  if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&Number.isFinite(saved.remaining)&&saved.remaining>=0&&saved.index<stages().length){
+   const running=!!saved.running&&Number.isFinite(saved.deadline)&&saved.deadline>0;
+   timer={...timer,index:saved.index,remaining:saved.remaining,running,deadline:running?saved.deadline:0,pausedForBackground:!running&&(!!saved.running||!!saved.pausedForBackground)};
+   if(running)beginTick();
+  }
+ }catch(e){}
+}
+function stages(){return config()?.stages||[]}
+function ms(i){const c=config();return Number(stages()[i]?.[0]||0)*(c?.unit==='seconds'?1000:60000)}
+function canShow(){return typeof state!=='undefined'&&!!config()&&typeof tab==='string'&&tab==='Workout'&&(!window.AthleteFlow||window.AthleteFlow.isWorkoutActive())}
+function store(){try{if(activeIdentity)sessionStorage.setItem(KEY+':'+activeIdentity,JSON.stringify({index:timer.index,remaining:timer.remaining,running:timer.running,deadline:timer.deadline,pausedForBackground:timer.pausedForBackground}))}catch(e){}}
 function left(){return timer.running?Math.max(0,timer.deadline-Date.now()):Math.max(0,timer.remaining)}
 function selected(i){return timer.index===i}
 function stopTick(){if(interval!==null){clearInterval(interval);interval=null}}
@@ -73,33 +92,34 @@ function pause(background=false){
  timer.remaining=left();timer.running=false;timer.deadline=0;timer.pausedForBackground=background;stopTick();releaseWake();lastCueSecond=null;store();sync();
 }
 function start(i){
- if(!canShow()||!appVisible()||!Number.isInteger(i)||i<0||i>=stages().length)return;
+ hydrateTimer();if(!canShow()||!appVisible()||!Number.isInteger(i)||i<0||i>=stages().length)return;
  if(timer.running&&timer.index!==i)pause();
- if(timer.index!==i){timer.index=i;timer.remaining=stages()[i][0]*60000}
- else if(timer.remaining<=0){timer.remaining=stages()[i][0]*60000}
+ if(timer.index!==i){timer.index=i;timer.remaining=ms(i)}
+ else if(timer.remaining<=0){timer.remaining=ms(i)}
  timer.running=true;timer.pausedForBackground=false;
  timer.deadline=Date.now()+timer.remaining;
  lastCueSecond=null;initAudio();store();beginTick();acquireWake();sync();centerStage(i);
 }
 function toggle(i){
- if(!canShow())return;
+ hydrateTimer();if(!canShow())return;
  if(timer.index===i&&timer.running)pause();
  else start(i);
 }
 function reset(i){
- if(!canShow()||!Number.isInteger(i)||i<0||i>=stages().length)return;
+ hydrateTimer();if(!canShow()||!Number.isInteger(i)||i<0||i>=stages().length)return;
  stopTick();releaseWake();lastCueSecond=null;
- timer={index:i,remaining:stages()[i][0]*60000,running:false,deadline:0,pausedForBackground:false};
+ timer={index:i,remaining:ms(i),running:false,deadline:0,pausedForBackground:false};
  store();sync();
 }
 function markComplete(i){
- if(!window.AthleteCardio)return;
- window.AthleteCardio.check(i,true);
+ if(!config())return;
+ if(window.AthleteCatalog?.checkStage)window.AthleteCatalog.checkStage(i,true);
+ else window.AthleteCardio?.check(i,true);
  const box=document.getElementById('cardio-stage-box-'+i);
  if(box)box.checked=true;
 }
 function tick(){
- if(!timer.running)return;
+ hydrateTimer();if(!timer.running)return;
  if(!canShow()){pause(true);return}
  // iOS may suspend intervals while another app is visible. Keep the absolute
  // deadline, and settle any expired stages on return rather than freezing time.
@@ -110,7 +130,7 @@ function tick(){
   markComplete(done);completed++;
   const checks=typeof get==='function'?get().notes||{}:{};
   let next=-1;
-  for(let i=done+1;i<stages().length;i++){if(checks['cardio:stage-run-'+i]!=='yes'){next=i;break}}
+  for(let i=done+1;i<stages().length;i++){if(checks[config().prefix+i]!=='yes'){next=i;break}}
   if(next===-1){
    stopTick();timer.index=done;timer.running=false;timer.remaining=0;timer.deadline=0;
    releaseWake();store();sync();
@@ -118,7 +138,7 @@ function tick(){
    if(msg)msg.textContent='All timed stages finished. Review and save your workout log.';
    return;
   }
-  timer.index=next;timer.remaining=stages()[next][0]*60000;
+  timer.index=next;timer.remaining=ms(next);
   timer.deadline=endedAt+timer.remaining;
   timer.pausedForBackground=false;lastCueSecond=null;store();
  }
@@ -126,24 +146,24 @@ function tick(){
  if(completed){centerStage(timer.index);acquireWake()}
 }
 function stage(i,block){
- const id='cardio-timer-'+i;
+ hydrateTimer();const id='cardio-timer-'+i;
  const isCurrent=selected(i);
- const initial=isCurrent?left():block[0]*60000;
- const label=isCurrent&&timer.running?'Pause':isCurrent&&timer.remaining<block[0]*60000?'Resume':'Start';
+ const initial=isCurrent?left():ms(i);
+ const label=isCurrent&&timer.running?'Pause':isCurrent&&timer.remaining<ms(i)?'Resume':'Start';
  return '<div class="timed-stage-controls" id="cardio-stage-'+i+'" data-timer-stage="'+i+'">'+
  '<div class="timed-stage-top"><span class="timed-stage-readout" id="'+id+'" role="timer" aria-live="off">'+pretty(initial)+'</span><span class="timed-stage-status" id="cardio-timer-status-'+i+'">'+(isCurrent?(timer.running?'Running':timer.pausedForBackground?'Paused when app was hidden':'Ready / paused'):'Ready')+'</span></div>'+
  '<div class="timed-stage-buttons"><button type="button" id="cardio-timer-play-'+i+'" class="timed-stage-main" onclick="AthleteTimer.toggle('+i+')">'+label+'</button><button type="button" onclick="AthleteTimer.reset('+i+')">Reset</button></div></div>';
 }
 function sync(){
- if(!canShow()){if(timer.running)pause(true);else if(wakeSentinel)releaseWake();return}
+ hydrateTimer();if(!canShow()){if(timer.running)pause(true);else if(wakeSentinel)releaseWake();return}
  for(let i=0;i<stages().length;i++){
   const readout=document.getElementById('cardio-timer-'+i);
   const button=document.getElementById('cardio-timer-play-'+i);
   const status=document.getElementById('cardio-timer-status-'+i);
   const wrapper=document.getElementById('cardio-stage-'+i);
   const active=selected(i);
-  if(readout)readout.textContent=pretty(active?left():stages()[i][0]*60000);
-  if(button)button.textContent=active&&timer.running?'Pause':active&&timer.remaining<stages()[i][0]*60000&&timer.remaining>0?'Resume':'Start';
+  if(readout)readout.textContent=pretty(active?left():ms(i));
+  if(button)button.textContent=active&&timer.running?'Pause':active&&timer.remaining<ms(i)&&timer.remaining>0?'Resume':'Start';
   if(status)status.textContent=active?(timer.running?'Running':timer.pausedForBackground?'Paused when app was hidden':timer.remaining===0?'Finished':'Ready / paused'):'Ready';
   if(wrapper)wrapper.classList.toggle('timed-stage-active',active);
  }
@@ -157,7 +177,7 @@ document.addEventListener('visibilitychange',()=>{
  else sync();
 });
 window.addEventListener('pagehide',()=>{releaseWake();store()});
-if(timer.running)beginTick();
+hydrateTimer();
 window.AthleteTimer={stage,toggle,reset,sync,start,pause,setCues,cueSettings:()=>cueEnabled,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
 if(typeof render==='function')render();
 })();
