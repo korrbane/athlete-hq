@@ -20,7 +20,7 @@ function extract(d,record){
  if(!hasTraining)return null;
  const exerciseCount=sets.length,setCount=sets.reduce((n,x)=>n+x.sets.length,0);
  const isCardio=cardio.length>0||Object.keys(notes).some(k=>k.startsWith('cardio:stage-'));
- const title=isCardio?'Cardio Comeback 01':exerciseCount?'Strength training':sprints.length?'Sprint session':state.demo?'Guided demo session':'Workout session';
+ const title=isCardio?'Return to Running 01':exerciseCount?'Strength training':sprints.length?'Sprint session':state.demo?'Guided demo session':'Workout session';
  const chips=[];
  if(setCount)chips.push(setCount+' set'+(setCount===1?'':'s')+' · '+exerciseCount+' exercise'+(exerciseCount===1?'':'s'));
  if(sprints.length)chips.push(sprints.length+' sprint time'+(sprints.length===1?'':'s'));
