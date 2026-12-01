@@ -178,6 +178,18 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',()=>{releaseWake();store()});
 hydrateTimer();
-window.AthleteTimer={stage,toggle,reset,sync,start,pause,setCues,cueSettings:()=>cueEnabled,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
+function clearDemoDay(day){
+ if(!state.demo||!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))return;
+ const identity='demo:'+day;
+ if(activeIdentity===identity){
+  stopTick();releaseWake();lastCueSecond=null;
+  timer={index:-1,remaining:0,running:false,deadline:0,pausedForBackground:false};
+ }
+ try{sessionStorage.removeItem(KEY+':'+identity)}catch(e){
+  try{sessionStorage.setItem(KEY+':'+identity,'null')}catch(_){}
+ }
+ if(activeIdentity===identity)sync();
+}
+window.AthleteTimer={stage,toggle,reset,clearDemoDay,sync,start,pause,setCues,cueSettings:()=>cueEnabled,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
 if(typeof render==='function')render();
 })();
