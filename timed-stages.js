@@ -11,8 +11,16 @@ const appVisible=()=>!document.hidden;
 let timer={index:-1,remaining:0,running:false,deadline:0,pausedForBackground:false};
 let interval=null;
 let lastCueSecond=null;
-let cueEnabled=false,audioContext=null,audioWarn='',cueVolume=0.14;
-try{cueEnabled=localStorage.getItem('athlete-hq-timer-cues')==='on';const stored=Number(localStorage.getItem('athlete-hq-timer-volume'));if(stored>=0.06&&stored<=0.28)cueVolume=stored}catch(e){}
+let cueEnabled=false,audioContext=null,audioWarn='',cueVolume=35;
+try{
+ cueEnabled=localStorage.getItem('athlete-hq-timer-cues')==='on';
+ const savedPercent=localStorage.getItem('athlete-hq-timer-volume-percent');
+ if(savedPercent!==null&&Number.isFinite(Number(savedPercent)))cueVolume=Math.min(100,Math.max(1,Math.round(Number(savedPercent))));
+ else{
+  const legacy=Number(localStorage.getItem('athlete-hq-timer-volume'));
+  if(legacy>=0.06&&legacy<=0.28)cueVolume=Math.round(legacy/0.28*100);
+ }
+}catch(e){}
 function setCues(flag){
  cueEnabled=!!flag;try{localStorage.setItem('athlete-hq-timer-cues',cueEnabled?'on':'off')}catch(e){}
  lastCueSecond=null;
@@ -21,16 +29,16 @@ function setCues(flag){
 }
 function setVolume(value){
  const n=Number(value);if(!Number.isFinite(n))return;
- cueVolume=Math.min(0.28,Math.max(0.06,n/100));
- try{localStorage.setItem('athlete-hq-timer-volume',String(cueVolume))}catch(e){}
+ cueVolume=Math.min(100,Math.max(1,Math.round(n)));
+ try{localStorage.setItem('athlete-hq-timer-volume-percent',String(cueVolume))}catch(e){}
  cueStatus();
 }
 function cueStatus(){
  const el=document.getElementById('cardio-audio-status');
  if(el)el.textContent=audioWarn||(cueEnabled?'Countdown sounds enabled. Tap Test Beep to verify your iPhone audio and music mix.':'Countdown sounds off. Enable them, then tap Test Beep to hear a sample.');
  const toggle=document.getElementById('cardio-audio-toggle');if(toggle)toggle.checked=cueEnabled;
- const volume=document.getElementById('cardio-audio-volume');if(volume)volume.value=String(Math.round(cueVolume*100));
- const volumeLabel=document.getElementById('cardio-audio-volume-label');if(volumeLabel)volumeLabel.textContent=Math.round(cueVolume*100)+'%';
+ const volume=document.getElementById('cardio-audio-volume');if(volume)volume.value=String(cueVolume);
+ const volumeLabel=document.getElementById('cardio-audio-volume-label');if(volumeLabel)volumeLabel.textContent=cueVolume+'%';
 }
 function initAudio(){
  if(!cueEnabled)return null;
@@ -53,13 +61,15 @@ function playCue(test=false){
  try{
   const ctx=audioContext;
   if(!ctx||ctx.state!=='running'){if(test){audioWarn='Sound is still blocked. Check Silent Mode, media volume and your audio output, then tap Test Beep again.';cueStatus()}return false}
-  // Softer envelope avoids startling; dual tones are more audible over music.
+  // Gentle onset plus broader gain range (1-100%) improves audibility over music.
+  // Web Audio gain is capped below 1 for a non-clipping two-tone cue.
   const t=ctx.currentTime;
+  const outputGain=0.012+0.63*Math.pow(cueVolume/100,1.25);
   for(const [frequency,gainRatio] of [[880,1],[1175,0.38]]){
    const osc=ctx.createOscillator(),gain=ctx.createGain();
    osc.type='sine';osc.frequency.value=frequency;
    gain.gain.setValueAtTime(0.0001,t);
-   gain.gain.exponentialRampToValueAtTime(Math.max(0.0002,cueVolume*gainRatio),t+0.02);
+   gain.gain.exponentialRampToValueAtTime(Math.max(0.0002,outputGain*gainRatio),t+0.02);
    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.20);
    osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+0.21);
   }
