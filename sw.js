@@ -1,5 +1,5 @@
-const CACHE='athlete-hq-v24';
-const ASSETS=['./','./index.html','./manifest.json','./icon.png','./icon512.png','./cloud-sync.js','./profile.js','./cardio-session.js','./progress-insights.js','./workout-history.js','./timed-stages.js'];
+const CACHE='athlete-hq-v25';
+const ASSETS=['./','./index.html','./manifest.json','./icon.png','./icon512.png','./cloud-sync.js','./profile.js','./cardio-session.js','./progress-insights.js','./workout-history.js','./timed-stages.js','./workout-flow.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('athlete-hq-')&&key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()]))});
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting()});
