@@ -30,7 +30,7 @@ function view(d){
  '<div><label for="cardio-feeling">How was the effort?</label><select id="cardio-feeling" onchange="AthleteCardio.input(\'feeling\',this.value)"><option value="">Select</option>'+
  ['Comfortable','Challenging but controlled','Too hard','Stopped early'].map(v=>'<option'+(notes['cardio:feeling']===v?' selected':'')+'>'+safe(v)+'</option>').join('')+'</select></div></div>'+
  '<label for="cardio-notes">Notes / symptoms</label><textarea id="cardio-notes" rows="3" placeholder="Breathing, hand symptoms, balance, and how you felt" oninput="AthleteCardio.input(\'notes\',this.value)">'+safe(notes['cardio:notes']||'')+'</textarea></section>'+
- (window.AthleteCloud?.saveWidget()||'<section><button class="primary" onclick="save()">Save workout locally</button></section>');
+ (window.AthleteFlow?.isWorkoutActive()?'':(window.AthleteCloud?.saveWidget()||'<section><button class="primary" onclick="save()">Save workout locally</button></section>'));
 }
 function planTitle(d){return d===SESSION_DATE?'Return to Running 01 · clearance needed':null}
 function progress(){if(state.demo)return '';const rows=Object.keys(state.real||{}).filter(d=>Object.keys(state.real[d]?.notes||{}).some(k=>k.startsWith('cardio:'))).sort().reverse();return '<section><h3>🚶 Cardio history</h3>'+(rows.length?rows.map(d=>'<p><b>'+safe(d)+'</b> · '+safe(state.real[d].notes['cardio:minutes']||'—')+' min · effort '+safe(state.real[d].notes['cardio:effort']||'—')+'/10</p>').join(''):'<p>No cardio results yet.</p>')+'</section>'}
