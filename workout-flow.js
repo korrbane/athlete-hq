@@ -88,8 +88,7 @@ function saved(){
  '<h2>Workout Saved!</h2><p>Your '+esc(k.title)+' is marked completed and stored on this device.</p>'+
  '<span class="guided-badge done">✓ Completed · '+esc(date)+'</span>'+summary()+
  '<p class="guided-sync-note">✓ Local save verified. Cloud sync may still be pending—check your account’s sync status.</p>'+
- '<div class="guided-day-actions"><button class="primary" type="button" onclick="AthleteFlow.home()">← Workout Home</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button></div></section>'+
- (window.AthleteCloud?.saveWidget()||'');
+ '<div class="guided-day-actions"><button class="primary" type="button" onclick="AthleteFlow.home()">← Workout Home</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button></div></section>';
 }
 function view(){
  load();
