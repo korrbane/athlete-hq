@@ -60,7 +60,7 @@ function prep(){
  '<div class="guided-prep-progress"><span id="guided-prep-count">'+count+' of '+PREP.length+' ready</span><span id="guided-prep-status">'+(all?'Ready to train':'Finish your checklist')+'</span></div>'+
  '<div class="guided-prep-track"><div id="guided-prep-fill" style="width:'+(count/PREP.length*100)+'%"></div></div></section>'+
  '<section class="guided-checklist">'+PREP.map(([emoji,title,desc],i)=>
- '<label class="guided-prep-row'+(checked[i]?' checked':'')+'" id="guided-prep-row-'+i+'"><input id="guided-prep-box-'+i+'" type="checkbox" '+(checked[i]?'checked ':'')+'onchange="AthleteFlow.check('+i+',this.checked)"><span class="guided-prep-emoji">'+emoji+'</span><span class="guided-prep-copy"><b>'+esc(title)+'</b><small>'+esc(desc)+'</small></span></label>').join('')+'</section>'+
+ '<label class="guided-prep-row'+(checked[i]?' checked':'')+'" id="guided-prep-row-'+i+'"><input id="guided-prep-box-'+i+'" type="checkbox" '+(checked[i]?'checked ':'')+'onchange="AthleteFlow.check('+i+',this.checked)"><span class="guided-prep-emoji">'+emoji+'</span><span class="guided-prep-copy"><b>'+esc(title)+'</b><small>'+esc(state.demo?'Simulated check only — no action needed.':desc)+'</small></span></label>').join('')+'</section>'+
  '<div class="guided-actions"><button type="button" onclick="AthleteFlow.home()">← Back</button><button type="button" class="primary" id="guided-go" onclick="AthleteFlow.next()"'+(all?'':' disabled')+'>Continue to Workout →</button></div>'+
  '<p class="guided-footnote">Checklist confirmations are personal reminders, not medical advice. Follow your clinician’s guidance about medications and activity clearance.</p>';
 }
@@ -82,7 +82,7 @@ function summary(){
  const cardioMinutes=notes['cardio:minutes'],distance=notes['cardio:distance'],effort=notes['cardio:effort'];
  const kind=state.demo?def?.kind:date==='2026-11-30'||Object.keys(notes).some(k=>k.startsWith('cardio:'))?'timed':exerciseEntries.length?'strength':sprintRows.length?'sprint':'other';
  const metrics=[];
- if(kind==='strength'){
+ if(kind==='strength'||kind==='mixed'){
   if(exerciseEntries.length)metrics.push([exerciseEntries.length,'Exercises']);
   if(sets.length)metrics.push([sets.length,'Sets logged']);
   if(pairs.length){
@@ -90,7 +90,8 @@ function summary(){
    metrics.push([reps,'Reps logged'],[Number(volume.toFixed(1)),'Volume (lb × reps)']);
   }
   if(sprintRows.length)metrics.push([sprintRows.length,'Sprint entries']);
- }else if(kind==='timed'){
+ }
+ if(kind==='timed'||kind==='mixed'){
   if(stageCount)metrics.push([stageCount,'Intervals completed']);
   if(cardioMinutes!==undefined&&String(cardioMinutes).trim()!=='')metrics.push([cardioMinutes,'Cardio minutes']);
   if(distance!==undefined&&String(distance).trim()!=='')metrics.push([distance,'Miles recorded']);
@@ -172,7 +173,7 @@ function resetDemo(){
   notice='Reset could not be saved. Your demo entries are still available.';
   page=original?.notes?.['session:completed']==='yes'?'saved':'home';render();return;
  }
- window.AthleteTimer?.clearDemoDay?.(date);
+ window.AthleteTimer?.clearDemoDay?.(date);if(typeof restStop==='function')restStop();if(typeof recoveryPage!=='undefined')recoveryPage='home';
  try{sessionStorage.removeItem(STORE+':'+key)}catch(e){try{sessionStorage.setItem(STORE+':'+key,'null')}catch(_){}}
  checked=Array(PREP.length).fill(false);
  page='home';notice='';render();
