@@ -35,7 +35,7 @@ function setVolume(value){
 }
 function cueStatus(){
  const el=document.getElementById('cardio-audio-status');
- if(el)el.textContent=audioWarn||(cueEnabled?'Countdown sounds enabled. Tap Test Beep to verify your iPhone audio and music mix.':'Countdown sounds off. Enable them, then tap Test Beep to hear a sample.');
+ if(el)el.textContent=audioWarn||(cueEnabled?'Sound On · Final five seconds.':'Sound Off.');
  const toggle=document.getElementById('cardio-audio-toggle');if(toggle)toggle.checked=cueEnabled;
  const volume=document.getElementById('cardio-audio-volume');if(volume)volume.value=String(cueVolume);
  const volumeLabel=document.getElementById('cardio-audio-volume-label');if(volumeLabel)volumeLabel.textContent=cueVolume+'%';
@@ -73,7 +73,7 @@ function playCue(test=false){
    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.20);
    osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+0.21);
   }
-  if(test){audioWarn='Test beep sent. If you did not hear it, try turning off Silent Mode and adjusting your phone/media volume.';cueStatus()}
+  if(test){audioWarn='Test Beep Sent · Check your audio output if inaudible.';cueStatus()}
   return true;
  }catch(e){audioWarn='Audio could not play on this device.';cueStatus();return false}
 }
@@ -103,7 +103,7 @@ function wakeMessage(){
  wakeState==='unsupported'?'⚠️ This iPhone/browser cannot keep the screen awake from the app. Your timer may pause if the screen locks.':
  wakeState==='denied'?'⚠️ iPhone did not allow screen awake mode. Check Low Power Mode, keep the app visible, and try again.':
  wakeState==='released'?'⚠️ Screen awake mode was interrupted by iOS. Keep the app open and check the countdown.':
- anyRunning()?'☀️ Timer active. Checking screen awake availability…':'Screen awake mode is off while the timer is paused.';
+ anyRunning()?'☀️ Timer active. Checking screen awake availability…':'Screen Awake · Automatic during timers.';
 }
 function releaseWake(){
  ++wakeGeneration;
