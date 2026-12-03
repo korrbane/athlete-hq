@@ -6,7 +6,7 @@
  * kind: 'timed' or 'strength'; stages use seconds for test sessions.
  * Demo definitions never write to Real Mode records.
  */
-const demoDays={'2026-12-07':{emoji:'🧪🎬',title:'Multi-Phase Guide Demo',type:'Complete fictional session',focus:'Compare a multi-phase animation preview with a standard exercise guide.',detail:'Software preview only. No physical activity needed.',kind:'strength',exercises:['Coordination Preview','Dumbbell curl']}};
+const demoDays={'2026-12-08':{emoji:'🧪🎬',title:'Turkish Get-Up Guide Demo',type:'Complete fictional session',focus:'Test recognition and guide availability for a complex exercise.',detail:'Software preview only. No physical activity needed.',kind:'strength',exercises:['Turkish Get-Up','Dumbbell curl']}};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function definition(){return state.demo?demoDays[date]||null:null}
 function timerConfig(){
@@ -48,8 +48,8 @@ function view(){const def=definition();if(!def)return '';return def.kind==='mixe
 function picker(){
  if(!state.demo)return '';
  return '<section class="demo-day-selector"><h3>🧪 Feature demo</h3><p>One fictional test session. Your Real Mode workouts are unaffected.</p><div class="demo-day-buttons">'+
- Object.entries(demoDays).map(([d,item])=>'<button type="button" class="'+(date===d?'demo-selected':'')+'" onclick="AthleteCatalog.choose(\''+d+'\')">'+item.emoji+' '+esc('Multi-Phase Guide Test')+'<small>'+esc(d)+'</small></button>').join('')+'</div></section>';
+ Object.entries(demoDays).map(([d,item])=>'<button type="button" class="'+(date===d?'demo-selected':'')+'" onclick="AthleteCatalog.choose(\''+d+'\')">'+item.emoji+' '+esc('Turkish Get-Up Guide Test')+'<small>'+esc(d)+'</small></button>').join('')+'</div></section>';
 }
 function choose(d){if(!state.demo||!demoDays[d])return;window.AthleteTimer?.pause?.();date=d;window.AthleteFlow?.leave?.('Workout');tab='Workout';render()}
-window.AthleteCatalog={demoDate:'2026-12-07',demoDays,definition,timerConfig,checkStage,input,view,picker,choose};
+window.AthleteCatalog={demoDate:'2026-12-08',demoDays,definition,timerConfig,checkStage,input,view,picker,choose};
 })();
