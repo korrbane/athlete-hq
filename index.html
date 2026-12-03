@@ -395,7 +395,10 @@ body.light .progress-feature-head p{color:var(--muted)}
 #recovery-form input,#recovery-form textarea{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:14px;line-height:1.5;border-radius:12px;margin:8px 0 18px}#recovery-form input{min-height:48px}#recovery-form textarea{min-height:88px;max-height:320px;overflow-y:auto;resize:vertical}#recovery-form{padding-bottom:calc(32px + env(safe-area-inset-bottom));}#recovery-form label{display:block;line-height:1.45}#recovery-form .recovery-submit{min-height:52px;margin-bottom:16px}
 .settings-group-heading{display:flex;align-items:center;gap:12px;margin:28px 2px 12px;padding-top:18px;border-top:1px solid var(--line)}.settings-group-heading>span{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:13px;background:rgba(94,234,212,.09);font-size:24px}.settings-group-heading h2{font-size:18px;margin:0 0 4px;color:var(--ink)}.settings-group-heading p{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
 .extra-panel{border-style:dashed}.extra-head,.extra-row{display:flex;align-items:center;gap:8px;justify-content:space-between}.extra-head h3{margin:0}.extra-head small,.extra-row small{display:block;color:var(--muted)}.extra-row{padding:12px 0;border-bottom:1px solid var(--line);text-align:left}.extra-row span{min-width:0;overflow-wrap:anywhere}.extra-row button,.extra-head button{font-size:12px;padding:8px}.extra-summary{text-align:left;margin:16px 0}.extra-panel input,.extra-panel select{width:100%;font-size:16px;box-sizing:border-box}.extra-panel form{margin-top:16px}
-</style></head><body><main><header><div class="tag">100M / 200M · STRENGTH · RECOVERY</div><h1>ATHLETE HQ</h1><small>Beta 1.36 · Extra training</small></header><div id="global-error" class="global-error" role="alert" aria-live="assertive" hidden></div><div id="view"></div><div id="notice" role="status" hidden></div></main><nav id="nav"></nav><script>
+
+body.keyboard-editing #nav{visibility:hidden;pointer-events:none;transform:translateY(110%)}
+body.keyboard-editing main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+</style></head><body><main><header><div class="tag">100M / 200M · STRENGTH · RECOVERY</div><h1>ATHLETE HQ</h1><small>Beta 1.37 · Keyboard layout fix</small></header><div id="global-error" class="global-error" role="alert" aria-live="assertive" hidden></div><div id="view"></div><div id="notice" role="status" hidden></div></main><nav id="nav"></nav><script>
 'use strict';const KEY='athlete-hq-v1';const $=id=>document.getElementById(id);const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};const shift=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let state={demo:false,light:false,real:{},sample:{}};try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.real&&x.sample)state=x}catch(e){$('notice').textContent='Saved data could not be read.'}let date=today(),tab='Workout',timer=null;const db=()=>state.demo?state.sample:state.real;function save(){try{localStorage.setItem(KEY,JSON.stringify(state));window.AthleteCloud?.changed();$('notice').textContent='Saved on this device. Cloud sync may still be pending.'}catch(e){$('notice').textContent='Storage unavailable. Export your records before closing.'}}function record(){return db()[date]||(db()[date]={sets:{},sprints:[],notes:{}})}function get(){return db()[date]||{sets:{},sprints:[],notes:{}}}const dateLabel=d=>{if(d===today())return 'Today';if(d===shift(today(),1))return 'Tomorrow';if(d===shift(today(),-1))return 'Yesterday';return new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})};const DEMO_DAY='2026-12-01';
 const DEMO_STRENGTH=[
 {name:'Bench press',sets:3,target:'3 × 8 (fictional reps)',rest:'90 sec',cue:'Demonstration entry only · no actual benching'},
@@ -456,7 +459,7 @@ function recoverySubmit(){
 }
 
 /* App updates are on-demand; do not clear browser storage or auth sessions. */
-const ATHLETE_VERSION='1.36';
+const ATHLETE_VERSION='1.37';
 let athleteUpdateBusy=false;
 function settingsHeading(icon,title,sub){return '<div class="settings-group-heading"><span aria-hidden="true">'+icon+'</span><div><h2>'+esc(title)+'</h2><p>'+esc(sub)+'</p></div></div>'}
 function updateSettingsCard(){return '<section class="update-card"><div class="update-card-head"><span class="update-symbol" aria-hidden="true">↻</span><div><h2>App updates</h2><small>Current version: Beta '+ATHLETE_VERSION+'</small></div></div><p>Check the live site for the newest Athlete HQ release, without deleting workouts, profiles, or sign-in data.</p><button id="check-updates" class="primary" onclick="athleteCheckUpdates()"'+(athleteUpdateBusy?' disabled':'')+'>↻ Check for updates</button> <button id="force-refresh" type="button" onclick="athleteCheckUpdates(true)"'+(athleteUpdateBusy?' disabled':'')+'>Reload latest files</button><p id="update-feedback" class="update-feedback" role="status" aria-live="polite">Your saved records will remain on this device.</p></section>'}
@@ -825,5 +828,28 @@ function toggleHistory(){showHistory=!showHistory;if(typeof render==='function')
 function reset(){category=null;selected=null;showHistory=false;metric='max'}
 window.AthleteInsights={render:renderProgress,open,back,metric:changeMetric,toggleHistory,reset,debug:{strength,coreResults,sprints,cardio,recovery,chart,sortGroup,namesFor}};
 })();
-render();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=42',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+(function(){
+ const vv=window.visualViewport;
+ let baseline=0, frame=0, timer=0, editing=false;
+ function editable(e){return !!e&&(e.isContentEditable||e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!['checkbox','radio','range','button','submit','reset','file','color','hidden','date','time'].includes(e.type)))&&!e.readOnly&&!e.disabled}
+ function update(){
+  frame=0;
+  const active=editable(document.activeElement), height=vv?vv.height:window.innerHeight;
+  const layout=document.documentElement.clientHeight;
+  if(!active&&!editing)baseline=Math.max(height,layout);
+  const reduced=vv&&vv.scale<1.1&&Math.max(layout,baseline)-height>120;
+  if(active)editing=true;
+  else if(!reduced)editing=false;
+  document.body.classList.toggle('keyboard-editing',editing);
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+ document.addEventListener('focusin',schedule);
+ document.addEventListener('focusout',()=>{clearTimeout(timer);timer=setTimeout(schedule,350)});
+ vv?.addEventListener('resize',schedule);
+ window.addEventListener('resize',schedule);
+ window.addEventListener('orientationchange',()=>{baseline=0;editing=false;schedule()});
+ window.addEventListener('pageshow',()=>{baseline=0;editing=false;schedule()});
+ schedule();
+})();
+render();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=43',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script src="cloud-sync.js?v=20261201-0450"></script><script src="profile.js?v=20261130-1832"></script><script src="cardio-session.js?v=20261201-0455"></script><script src="workout-history.js?v=20261203-0422"></script><script src="workout-catalog.js?v=20261203-0422"></script><script src="timed-stages.js?v=20261201-0455"></script><script src="workout-flow.js?v=20261203-0422"></script></body></html>
