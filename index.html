@@ -394,7 +394,8 @@ body.light .progress-feature-head p{color:var(--muted)}
 
 #recovery-form input,#recovery-form textarea{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:14px;line-height:1.5;border-radius:12px;margin:8px 0 18px}#recovery-form input{min-height:48px}#recovery-form textarea{min-height:88px;max-height:320px;overflow-y:auto;resize:vertical}#recovery-form{padding-bottom:calc(32px + env(safe-area-inset-bottom));}#recovery-form label{display:block;line-height:1.45}#recovery-form .recovery-submit{min-height:52px;margin-bottom:16px}
 .settings-group-heading{display:flex;align-items:center;gap:12px;margin:28px 2px 12px;padding-top:18px;border-top:1px solid var(--line)}.settings-group-heading>span{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:13px;background:rgba(94,234,212,.09);font-size:24px}.settings-group-heading h2{font-size:18px;margin:0 0 4px;color:var(--ink)}.settings-group-heading p{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
-</style></head><body><main><header><div class="tag">100M / 200M · STRENGTH · RECOVERY</div><h1>ATHLETE HQ</h1><small>Beta 1.35 · All-in-one demo</small></header><div id="global-error" class="global-error" role="alert" aria-live="assertive" hidden></div><div id="view"></div><div id="notice" role="status" hidden></div></main><nav id="nav"></nav><script>
+.extra-panel{border-style:dashed}.extra-head,.extra-row{display:flex;align-items:center;gap:8px;justify-content:space-between}.extra-head h3{margin:0}.extra-head small,.extra-row small{display:block;color:var(--muted)}.extra-row{padding:12px 0;border-bottom:1px solid var(--line);text-align:left}.extra-row span{min-width:0;overflow-wrap:anywhere}.extra-row button,.extra-head button{font-size:12px;padding:8px}.extra-summary{text-align:left;margin:16px 0}.extra-panel input,.extra-panel select{width:100%;font-size:16px;box-sizing:border-box}.extra-panel form{margin-top:16px}
+</style></head><body><main><header><div class="tag">100M / 200M · STRENGTH · RECOVERY</div><h1>ATHLETE HQ</h1><small>Beta 1.36 · Extra training</small></header><div id="global-error" class="global-error" role="alert" aria-live="assertive" hidden></div><div id="view"></div><div id="notice" role="status" hidden></div></main><nav id="nav"></nav><script>
 'use strict';const KEY='athlete-hq-v1';const $=id=>document.getElementById(id);const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};const shift=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let state={demo:false,light:false,real:{},sample:{}};try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.real&&x.sample)state=x}catch(e){$('notice').textContent='Saved data could not be read.'}let date=today(),tab='Workout',timer=null;const db=()=>state.demo?state.sample:state.real;function save(){try{localStorage.setItem(KEY,JSON.stringify(state));window.AthleteCloud?.changed();$('notice').textContent='Saved on this device. Cloud sync may still be pending.'}catch(e){$('notice').textContent='Storage unavailable. Export your records before closing.'}}function record(){return db()[date]||(db()[date]={sets:{},sprints:[],notes:{}})}function get(){return db()[date]||{sets:{},sprints:[],notes:{}}}const dateLabel=d=>{if(d===today())return 'Today';if(d===shift(today(),1))return 'Tomorrow';if(d===shift(today(),-1))return 'Yesterday';return new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})};const DEMO_DAY='2026-12-01';
 const DEMO_STRENGTH=[
 {name:'Bench press',sets:3,target:'3 × 8 (fictional reps)',rest:'90 sec',cue:'Demonstration entry only · no actual benching'},
@@ -455,7 +456,7 @@ function recoverySubmit(){
 }
 
 /* App updates are on-demand; do not clear browser storage or auth sessions. */
-const ATHLETE_VERSION='1.35';
+const ATHLETE_VERSION='1.36';
 let athleteUpdateBusy=false;
 function settingsHeading(icon,title,sub){return '<div class="settings-group-heading"><span aria-hidden="true">'+icon+'</span><div><h2>'+esc(title)+'</h2><p>'+esc(sub)+'</p></div></div>'}
 function updateSettingsCard(){return '<section class="update-card"><div class="update-card-head"><span class="update-symbol" aria-hidden="true">↻</span><div><h2>App updates</h2><small>Current version: Beta '+ATHLETE_VERSION+'</small></div></div><p>Check the live site for the newest Athlete HQ release, without deleting workouts, profiles, or sign-in data.</p><button id="check-updates" class="primary" onclick="athleteCheckUpdates()"'+(athleteUpdateBusy?' disabled':'')+'>↻ Check for updates</button> <button id="force-refresh" type="button" onclick="athleteCheckUpdates(true)"'+(athleteUpdateBusy?' disabled':'')+'>Reload latest files</button><p id="update-feedback" class="update-feedback" role="status" aria-live="polite">Your saved records will remain on this device.</p></section>'}
@@ -513,6 +514,50 @@ async function athleteCheckUpdates(force=false){
 }
 
 function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function exportData(){download('athlete-hq-backup.json',JSON.stringify(state,null,2),'application/json')}function exportCSV(){let rows=[['Mode','Date','Exercise','Set','Weight lb','Reps','Sprint distance','Seconds']];for(let mode of ['real','sample'])for(let [d,r] of Object.entries(state[mode])){for(let [n,a] of Object.entries(r.sets||{}))a.forEach((s,i)=>{if(s)rows.push([mode,d,n,i+1,s.w,s.r,'',''])});for(let s of r.sprints||[])rows.push([mode,d,'','','','',s.d,s.t])}download('athlete-hq.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv')}async function restore(el){try{let x=JSON.parse(await el.files[0].text());if(!x||typeof x.real!=='object'||!x.real||typeof x.sample!=='object'||!x.sample)throw Error();for(let b of [x.real,x.sample])for(let [d,r] of Object.entries(b)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!r||!r.sets||!Array.isArray(r.sprints)||!r.notes||Object.values(r.sets).some(a=>!Array.isArray(a)))throw Error()}if(confirm('Replace current records with this backup?')){state=x;save();render()}}catch(e){$('notice').textContent='Invalid backup file.'}}(function(){
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const groups={upper:'Upper Body',lower:'Lower Body',core:'Core & Abs',power:'Power & Explosive',cardio:'Cardio',speed:'Speed'};
+const formats={weight:'Weight & reps',reps:'Reps only',hold:'Timed hold (seconds)',cardio:'Minutes & miles',speed:'Meters & seconds'};
+const library=[];
+function add(g,t,items){for(const item of items.split(';')){const [name,...aliases]=item.split('|');library.push({name,g,t,aliases})}}
+add('upper','weight','Bench press|bb bench|barbell bench press|flat bench;Incline bench press|incline bench;Dumbbell bench press|db bench;Overhead press|ohp|military press;Dumbbell shoulder press;Seated cable row|cable row;Barbell row|bent over row;Dumbbell row|db row;Lat pulldown|lat pull down;Dumbbell curl|db curl|bicep curl;Hammer curl;Barbell curl;Triceps pushdown|tricep pushdown;Skull crusher;Lateral raise;Front raise;Face pull;Chest fly|pec deck;Cable fly;Shrug;Reverse fly');
+add('upper','reps','Push-up|pushup|push ups;Pull-up|pullup|pull ups;Chin-up|chinup;Dip|dips;Inverted row');
+add('lower','weight','Squat|back squat|barbell squat;Front squat;Goblet squat;Deadlift|conventional deadlift;Romanian deadlift|rdl;Sumo deadlift;Leg press;Split squat|bulgarian split squat;Lunge;Leg curl|hamstring curl;Leg extension;Calf raise;Hip thrust;Glute bridge;Step-up;Hack squat;Good morning');
+add('lower','hold','Wall sit');
+add('core','hold','Plank|front plank;Side plank;Hollow hold;Dead hang;L sit');
+add('core','reps','Dead bug;Bird dog;Reverse crunch;Crunch|crunches;Sit-up|situps;Hanging knee raise;Leg raise;Russian twist;Ab wheel|ab rollout;Bicycle crunch;Mountain climber');
+add('core','weight','Cable crunch;Pallof press;Weighted sit-up;Weighted crunch');
+add('power','weight','Power clean;Hang clean;Power snatch;Clean & jerk;Push press;High pull;Hang snatch');
+add('power','reps','Box jump;Broad jump;Vertical jump;Medicine ball throw;Jump squat');
+add('cardio','cardio','Treadmill jog|treadmill run|jogging|jog;Running|run;Walking|walk;Cycling|bike|stationary bike;Rowing|row erg;Elliptical;Swimming;Stair climber;Jump rope');
+add('speed','speed','Sprint|sprints|30m sprint|100m sprint|20m sprint|10m sprint|200m sprint');
+const key='extra:entries',libkey='extra:library';
+function parse(r,k){try{const x=JSON.parse(r?.notes?.[k]||'[]');return Array.isArray(x)?x:[]}catch{return []}}
+function entries(r){return parse(r,key)}
+function definitions(){const custom=Object.values(state[state.demo?'sample':'real']||{}).flatMap(r=>parse(r,libkey));return [...custom,...library]}
+function recognize(s){return definitions().find(x=>[x.name,...(x.aliases||[])].some(a=>norm(a)===norm(s)))||null}
+function canonical(s){return recognize(s)?.name||s}
+function meta(s){return recognize(s)}
+function rows(r,name){return entries(r).filter(x=>canonical(x.name)===canonical(name))}
+function sets(r,name){return Object.entries(r?.sets||{}).filter(([n])=>canonical(n)===canonical(name)).flatMap(([,a])=>Array.isArray(a)?a:[]).concat(rows(r,name).filter(x=>['weight','reps','hold'].includes(x.t)).map(x=>({w:x.t==='weight'?x.a:0,r:x.t==='weight'?x.b:x.a})))}
+function sprintRows(r){return [...(r?.sprints||[]),...entries(r).filter(x=>x.t==='speed').map(x=>({d:x.a+'m',t:x.b}))]}
+function describe(x){return x.t==='weight'?x.a+' lb × '+x.b+' reps':x.t==='reps'?x.a+' reps':x.t==='hold'?x.a+' sec':x.t==='speed'?x.a+' m · '+x.b+' sec':x.a+' min'+(x.b!==''?' · '+x.b+' mi':'')}
+function summary(r){const a=entries(r);return a.length?'<div class="extra-summary"><h3>Extra training · '+new Set(a.map(x=>x.name)).size+' exercises</h3>'+a.map(x=>'<div class="extra-row"><span><b>'+esc(x.name)+'</b><small>'+esc(groups[x.g])+'</small></span><span>'+esc(describe(x))+'</span></div>').join('')+'</div>':''}
+let edit=-1,opened=false,context='';
+function view(){const k=(state.demo?'demo':'real')+date;if(k!==context){context=k;opened=false;edit=-1}const a=entries(get());return '<section class="extra-panel" id="extra-panel"><div class="extra-head"><div><h3>Extra training</h3><small>Optional · outside today’s plan</small></div><button type="button" onclick="AthleteExtra.open()">＋ Add exercise</button></div>'+a.map((x,i)=>'<div class="extra-row"><span><b>'+esc(x.name)+'</b><small>'+esc(describe(x))+'</small></span><button type="button" onclick="AthleteExtra.open('+i+')">Edit</button><button type="button" onclick="AthleteExtra.remove('+i+')">Remove</button></div>').join('')+(opened?form(a[edit]):'')+'</section>'}
+function opts(o,v){return Object.entries(o).map(([k,n])=>'<option value="'+k+'" '+(k===v?'selected':'')+'>'+esc(n)+'</option>').join('')}
+function form(x){return '<form id="extra-form" onsubmit="event.preventDefault();AthleteExtra.submit()"><label>Exercise name</label><input id="extra-name" list="extra-names" maxlength="100" required value="'+esc(x?.name)+'" oninput="AthleteExtra.match()" placeholder="Search or enter exercise"><datalist id="extra-names">'+definitions().map(d=>'<option value="'+esc(d.name)+'"></option>').join('')+'</datalist><small id="extra-match">Choose a suggestion or confirm a custom exercise.</small><label>Category</label><select id="extra-group" required><option value="">Choose category</option>'+opts(groups,x?.g)+'</select><label>Logging format</label><select id="extra-format" required onchange="AthleteExtra.fields()"><option value="">Choose format</option>'+opts(formats,x?.t)+'</select><div id="extra-fields">'+fieldHtml(x?.t,x?.a,x?.b)+'</div><p id="extra-error" role="status"></p><button type="submit">Save extra entry</button> <button type="button" onclick="AthleteExtra.close()">Cancel</button></form>'}
+function fieldHtml(t,a='',b=''){const labels={weight:['Weight (lb)','Reps'],reps:['Reps'],hold:['Seconds'],cardio:['Minutes','Miles (optional)'],speed:['Distance (meters)','Time (seconds)']}[t]||[];return labels.map((l,i)=>'<label>'+l+'</label><input id="extra-'+(i?'b':'a')+'" type="number" step="any" min="0" '+(t==='cardio'&&i?'':'required')+' value="'+esc(i?b:a)+'">').join('')}
+const el=id=>document.getElementById(id);
+function fields(){el('extra-fields').innerHTML=fieldHtml(el('extra-format').value)}
+function match(){const x=recognize(el('extra-name').value);if(x){el('extra-group').value=x.g;el('extra-format').value=x.t;el('extra-match').textContent='Recognized: '+x.name+' · '+groups[x.g];fields()}else{el('extra-match').textContent='Custom name — confirm category and logging format.'}}
+function open(i=-1){opened=true;edit=i;render();el('extra-name')?.focus()}
+function close(){opened=false;edit=-1;render()}
+function submit(){const name=el('extra-name').value.trim(),g=el('extra-group').value,t=el('extra-format').value,a=el('extra-a')?.value??'',b=el('extra-b')?.value??'';if(!name||!groups[g]||!formats[t]||a===''||!Number.isFinite(+a)||+a<0||(t!=='weight'&&+a<=0)||(['weight','speed'].includes(t)&&(b===''||+b<=0))||(b!==''&&(!Number.isFinite(+b)||+b<0))){el('extra-error').textContent='Confirm the category, format and valid measurements.';return}const r=record(),list=entries(r),known=recognize(name),x={name:known?.name||name,g,t,a,b};if(edit>=0)list[edit]=x;else list.push(x);r.notes[key]=JSON.stringify(list);const defs=parse(r,libkey).filter(d=>norm(d.name)!==norm(x.name));defs.push({name:x.name,g,t,aliases:known?.aliases||[]});r.notes[libkey]=JSON.stringify(defs);save();close()}
+function remove(i){if(!confirm('Remove this extra entry?'))return;const r=record(),a=entries(r);a.splice(i,1);r.notes[key]=JSON.stringify(a);save();close()}
+window.AthleteExtra={entries,recognize,canonical,meta,sets,sprintRows,summary,view,open,close,submit,remove,match,fields,describe};
+})();
+(function(){
 'use strict';
 // Progress dashboard: one category at a time; all trends derive from saved, dated logs.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -528,7 +573,7 @@ const bench=['Bench press','Incline bench press','Dumbbell bench press','Overhea
 const legs=['Squat','Deadlift','Romanian deadlift','Leg press','Split squat','Lunge','Leg curl','Calf raise'];
 const power=['Power clean','Hang clean','Power snatch','Clean & jerk','Box jump','Push press'];
 const core=['Plank','Side plank','Dead bug','Bird dog','Reverse crunch','Cable crunch','Pallof press','Hollow hold','Hanging knee raise','Russian twist'];
-const timedCore=name=>/plank|hold|wall sit/.test(lower(name));
+const timedCore=name=>window.AthleteExtra?.meta(name)?.t==='hold'||/plank|hold|wall sit/.test(lower(name));
 const group={
  upper:{emoji:'💪🏋️',title:'Upper Body',sub:'Pressing, pulling and upper-body strength'},
  lower:{emoji:'🦵🏋️',title:'Lower Body',sub:'Squats, hinges and leg strength'},
@@ -541,6 +586,7 @@ const group={
 };
 function modeCheck(){const mode=state.demo?'demo':'real';if(priorMode!==mode){category=null;selected=null;metric='max';showHistory=false;priorMode=mode}}
 function sortGroup(name){
+ const known=window.AthleteExtra?.meta(name);if(known)return known.g;
  const s=lower(name);
  if(/clean|snatch|explosive|power|jump|plyo|jerk|high pull|throw/.test(s))return 'power';
  if(/plank|crunch|dead bug|bird dog|pallof|hollow|sit.up|knee raise|leg raise|russian twist|ab wheel|core|anti.rotation/.test(s))return 'core';
@@ -550,7 +596,8 @@ function sortGroup(name){
 function namesFor(cat){
  const base=cat==='upper'?bench:cat==='lower'?legs:cat==='core'?core:power;
  const names=new Set(base);
- for(const d of dates())for(const name of Object.keys(data()[d]?.sets||{}))if(sortGroup(name)===cat)names.add(name);
+ for(const d of dates())for(const name of Object.keys(data()[d]?.sets||{}))if(sortGroup(name)===cat)names.add(window.AthleteExtra?.canonical(name)||name);
+ for(const d of dates())for(const x of window.AthleteExtra?.entries(data()[d])||[])if(x.g===cat)names.add(x.name);
  return [...names].sort((a,b)=>{
   const ia=base.findIndex(x=>lower(x)===lower(a)),ib=base.findIndex(x=>lower(x)===lower(b));
   if(ia!==-1||ib!==-1)return (ia===-1?999:ia)-(ib===-1?999:ib);
@@ -560,7 +607,7 @@ function namesFor(cat){
 function strength(name){
  const out=[];
  for(const date of dates()){
-  const sets=(data()[date]?.sets||{})[name]||[];
+  const sets=window.AthleteExtra?.sets(data()[date],name)||((data()[date]?.sets||{})[name]||[]);
   const valid=sets.map(s=>({w:numeric(s?.w),r:numeric(s?.r)})).filter(s=>s.w!==null&&s.r!==null&&s.r>0);
   if(valid.length)out.push({date,max:Math.max(...valid.map(s=>s.w)),volume:valid.reduce((sum,s)=>sum+s.w*s.r,0),reps:valid.reduce((sum,s)=>sum+s.r,0),sets:valid.length});
  }
@@ -569,7 +616,7 @@ function strength(name){
 function coreResults(name){
  const out=[],hold=timedCore(name);
  for(const date of dates()){
-  const sets=(data()[date]?.sets||{})[name]||[];
+  const sets=window.AthleteExtra?.sets(data()[date],name)||((data()[date]?.sets||{})[name]||[]);
   // Existing strength records store repetitions in r. For timed holds,
   // that same value represents seconds. Bodyweight sets need no weight.
   const valid=sets.map(set=>numeric(set?.r??set?.seconds)).filter(v=>v!==null&&v>0);
@@ -580,19 +627,19 @@ function coreResults(name){
 }
 function distances(){
  const set=new Set(['10m','20m','30m','Flying 10m','100m','200m']);
- for(const date of dates())for(const r of data()[date]?.sprints||[])if(r?.d)set.add(String(r.d));
+ for(const date of dates())for(const r of (window.AthleteExtra?.sprintRows(data()[date])||data()[date]?.sprints||[]))if(r?.d)set.add(String(r.d));
  return [...set];
 }
 function sprints(distance){
  return dates().map(date=>{
-  const times=(data()[date]?.sprints||[]).filter(x=>String(x?.d)===distance).map(x=>numeric(x.t)).filter(x=>x!==null&&x>0);
+  const times=(window.AthleteExtra?.sprintRows(data()[date])||data()[date]?.sprints||[]).filter(x=>String(x?.d)===distance).map(x=>numeric(x.t)).filter(x=>x!==null&&x>0);
   return times.length?{date,time:Math.min(...times),attempts:times.length}:null
  }).filter(Boolean);
 }
 function cardio(){
  return dates().map(date=>{
   const n=data()[date]?.notes||{};
-  const minutes=numeric(n['cardio:minutes']),distance=numeric(n['cardio:distance']),effort=numeric(n['cardio:effort']);
+  const extra=(window.AthleteExtra?.entries(data()[date])||[]).filter(x=>x.t==='cardio');const sum=(base,k)=>{const a=[numeric(base),...extra.map(x=>numeric(x[k]))].filter(x=>x!==null);return a.length?a.reduce((s,v)=>s+v,0):null};const minutes=sum(n['cardio:minutes'],'a'),distance=sum(n['cardio:distance'],'b'),effort=numeric(n['cardio:effort']);
   const intervals=Object.keys(n).filter(k=>(k.startsWith('cardio:stage-run-')||k.startsWith('demo:stage-run-'))&&n[k]==='yes').length;
   if(minutes===null&&distance===null&&effort===null&&!intervals)return null;
   return {date,minutes,distance,effort:effort!==null&&effort<=10?effort:null,intervals};
@@ -645,8 +692,8 @@ function categoryView(){
  if(category==='upper'||category==='lower'||category==='power'||category==='core'){
   const names=namesFor(category);
   out+='<p class="progress-list-intro">'+(category==='core'?'Select a core exercise to review recorded reps or hold time. No results appear until logged.':'Choose a lift to view its best logged result, session history and a simple progress graph.')+'</p><div class="progress-lift-list">';
-  for(const name of names){const rows=category==='core'?coreResults(name):strength(name),best=rows.length?(category==='core'?fmt(Math.max(...rows.map(r=>r.best)))+(timedCore(name)?' sec':' reps'):fmt(Math.max(...rows.map(r=>r.max)))+' lb'):'Not logged yet';
-   out+=tile((category==='core'?'core:':'lift:')+name,category==='upper'?'🏋️':category==='lower'?'🦵':category==='core'?'🧱':'⚡',name,rows.length?rows.length+' dated session'+(rows.length===1?'':'s'):'No entries yet',best);
+  for(const name of names){const simple=category==='core'||['hold','reps'].includes(window.AthleteExtra?.meta(name)?.t);const rows=simple?coreResults(name):strength(name),best=rows.length?(simple?fmt(Math.max(...rows.map(r=>r.best)))+(timedCore(name)?' sec':' reps'):fmt(Math.max(...rows.map(r=>r.max)))+' lb'):'Not logged yet';
+   out+=tile((simple?'core:':'lift:')+name,category==='upper'?'🏋️':category==='lower'?'🦵':category==='core'?'🧱':'⚡',name,rows.length?rows.length+' dated session'+(rows.length===1?'':'s'):'No entries yet',best);
   }
   return out+'</div>';
  }
@@ -778,5 +825,5 @@ function toggleHistory(){showHistory=!showHistory;if(typeof render==='function')
 function reset(){category=null;selected=null;showHistory=false;metric='max'}
 window.AthleteInsights={render:renderProgress,open,back,metric:changeMetric,toggleHistory,reset,debug:{strength,coreResults,sprints,cardio,recovery,chart,sortGroup,namesFor}};
 })();
-render();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=41',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script src="cloud-sync.js?v=20261201-0450"></script><script src="profile.js?v=20261130-1832"></script><script src="cardio-session.js?v=20261201-0455"></script><script src="workout-history.js?v=20261201-0424"></script><script src="workout-catalog.js?v=20261201-1700"></script><script src="timed-stages.js?v=20261201-0455"></script><script src="workout-flow.js?v=20261201-1700"></script></body></html>
+render();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=42',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script src="cloud-sync.js?v=20261201-0450"></script><script src="profile.js?v=20261130-1832"></script><script src="cardio-session.js?v=20261201-0455"></script><script src="workout-history.js?v=20261203-0422"></script><script src="workout-catalog.js?v=20261203-0422"></script><script src="timed-stages.js?v=20261201-0455"></script><script src="workout-flow.js?v=20261203-0422"></script></body></html>
