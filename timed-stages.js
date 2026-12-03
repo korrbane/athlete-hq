@@ -91,6 +91,9 @@ function testSound(){
 function cueTick(){if(!timer.running||!cueEnabled||!appVisible())return;const s=Math.ceil(left()/1000),key=timer.index+':'+s;if(s>=1&&s<=5&&key!==lastCueSecond){lastCueSecond=key;playCue()}}
 function centerStage(i){if(!canShow()||!appVisible())return;const target=document.getElementById('cardio-stage-'+i)||document.getElementById('cardio-timer-'+i);if(target&&typeof target.scrollIntoView==='function')target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})}
 
+let externalRunning=false;
+const anyRunning=()=>timer.running||externalRunning;
+const anyVisible=()=>canShow()||externalRunning;
 let wakeSentinel=null,wakeRequest=null,wakeGeneration=0,wakeState='off';
 function wakeMessage(){
  const e=document.getElementById('cardio-screen-awake');
@@ -100,7 +103,7 @@ function wakeMessage(){
  wakeState==='unsupported'?'⚠️ This iPhone/browser cannot keep the screen awake from the app. Your timer may pause if the screen locks.':
  wakeState==='denied'?'⚠️ iPhone did not allow screen awake mode. Check Low Power Mode, keep the app visible, and try again.':
  wakeState==='released'?'⚠️ Screen awake mode was interrupted by iOS. Keep the app open and check the countdown.':
- timer.running?'☀️ Timer active. Checking screen awake availability…':'Screen awake mode is off while the timer is paused.';
+ anyRunning()?'☀️ Timer active. Checking screen awake availability…':'Screen awake mode is off while the timer is paused.';
 }
 function releaseWake(){
  ++wakeGeneration;
@@ -110,7 +113,7 @@ function releaseWake(){
  wakeMessage();
 }
 function acquireWake(){
- if(!timer.running||!canShow()||!appVisible())return;
+ if(!anyRunning()||!anyVisible()||!appVisible())return;
  if(!navigator.wakeLock||typeof navigator.wakeLock.request!=='function'){
   wakeState='unsupported';wakeMessage();return;
  }
@@ -118,14 +121,14 @@ function acquireWake(){
  if(wakeRequest)return;
  const generation=++wakeGeneration;wakeState='requesting';wakeMessage();
  const request=Promise.resolve().then(()=>navigator.wakeLock.request('screen')).then(sentinel=>{
-  if(generation!==wakeGeneration||!timer.running||!canShow()||!appVisible()){
+  if(generation!==wakeGeneration||!anyRunning()||!anyVisible()||!appVisible()){
    if(sentinel&&typeof sentinel.release==='function')return Promise.resolve(sentinel.release()).catch(()=>{});
    return;
   }
   wakeSentinel=sentinel;wakeState='active';
   if(typeof sentinel.addEventListener==='function')sentinel.addEventListener('release',()=>{
    if(wakeSentinel!==sentinel)return;
-   wakeSentinel=null;wakeState=timer.running?'released':'off';wakeMessage();
+   wakeSentinel=null;wakeState=anyRunning()?'released':'off';wakeMessage();
   });
  }).catch(()=>{if(generation===wakeGeneration)wakeState='denied'}).finally(()=>{
   if(wakeRequest===request)wakeRequest=null;
@@ -226,7 +229,7 @@ function stage(i,block){
  '<div class="timed-stage-buttons"><button type="button" id="cardio-timer-play-'+i+'" class="timed-stage-main" onclick="AthleteTimer.toggle('+i+')">'+label+'</button><button type="button" onclick="AthleteTimer.reset('+i+')">Reset</button></div></div>';
 }
 function sync(){
- hydrateTimer();if(!canShow()){if(timer.running)pause(true);else if(wakeSentinel)releaseWake();return}
+ hydrateTimer();if(!canShow()){if(timer.running)pause(true);else if(wakeSentinel&&!externalRunning)releaseWake();cueStatus();return}
  for(let i=0;i<stages().length;i++){
   const readout=document.getElementById('cardio-timer-'+i);
   const button=document.getElementById('cardio-timer-play-'+i);
@@ -246,6 +249,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){releaseWake();store();return}
  if(timer.running){tick();if(timer.running)acquireWake()}
  else sync();
+ if(externalRunning)acquireWake();
 });
 window.addEventListener('pagehide',()=>{releaseWake();store()});
 hydrateTimer();
@@ -261,6 +265,7 @@ function clearDemoDay(day){
  }
  if(activeIdentity===identity)sync();
 }
-window.AthleteTimer={stage,toggle,reset,clearDemoDay,sync,start,pause,setCues,setVolume,testSound,cueSettings:()=>cueEnabled,cueVolume:()=>cueVolume,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
+function externalWake(active){externalRunning=!!active;if(externalRunning){if(!wakeSentinel&&!wakeRequest&&wakeState!=='denied'&&wakeState!=='unsupported')acquireWake()}else if(!timer.running&&wakeSentinel)releaseWake();wakeMessage()}
+window.AthleteTimer={externalWake,unlockAudio:initAudio,beep:playCue,stage,toggle,reset,clearDemoDay,sync,start,pause,setCues,setVolume,testSound,cueSettings:()=>cueEnabled,cueVolume:()=>cueVolume,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
 if(typeof render==='function')render();
 })();
