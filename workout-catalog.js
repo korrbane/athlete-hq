@@ -6,7 +6,7 @@
  * kind: 'timed' or 'strength'; stages use seconds for test sessions.
  * Demo definitions never write to Real Mode records.
  */
-const demoDays={'2026-12-08':{emoji:'🧪🎬',title:'Turkish Get-Up Guide Demo',type:'Complete fictional session',focus:'Test recognition and guide availability for a complex exercise.',detail:'Software preview only. No physical activity needed.',kind:'strength',exercises:['Turkish Get-Up','Dumbbell curl']}};
+const demoDays={'2026-12-09':{emoji:'🧪🎬',title:'Exercise Guide Gallery',type:'Complete fictional session',focus:'Test recognition and guide availability for a complex exercise.',detail:'Software preview only. No physical activity needed.',kind:'strength',exercises:['Dumbbell curl','Seated cable row','Hammer curl','Lateral raise','Leg extension','Calf raise','Turkish Get-Up','Walking']}};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function definition(){return state.demo?demoDays[date]||null:null}
 function timerConfig(){
@@ -41,15 +41,15 @@ function timedView(def){
 }
 function input(key,value){if(!state.demo||!definition()||!['timed','mixed'].includes(definition().kind))return;const rec=record();rec.notes=rec.notes||{};rec.notes['cardio:'+key]=String(value).slice(0,400);save()}
 function liftView(def){
- return '<section class="demo-test-banner"><span class="pill">🧪 DEMO · FICTIONAL LIFTING</span><h3>Lift day test</h3><p>Preview both guides, enter fictional results, add Extra Training and finish the session.</p></section>'+
- def.exercises.map(name=>exercise(name)).join('');
+ return '<section class="demo-test-banner"><span class="pill">🧪 DEMO · FICTIONAL LIFTING</span><h3>Lift day test</h3><p>Open any of the eight guides below. No logging is needed to preview them.</p></section>'+
+ '<section><h3>Guide Gallery</h3>'+def.exercises.map(name=>'<div class="row" style="justify-content:space-between"><b>'+esc(exerciseDisplayName(name))+'</b>'+window.AthleteGuide.button(name)+'</div>').join('')+'</section>'+def.exercises.map(name=>exercise(name)).join('');
 }
 function view(){const def=definition();if(!def)return '';return def.kind==='mixed'?timedView(def)+ '<section><h3>Fictional strength & core entries</h3><p>Enter sample values only. For plank, use the reps field as seconds.</p></section>'+def.exercises.map(name=>exercise(name)).join('')+restWidget()+sprint():def.kind==='timed'?timedView(def):liftView(def)}
 function picker(){
  if(!state.demo)return '';
  return '<section class="demo-day-selector"><h3>🧪 Feature demo</h3><p>One fictional test session. Your Real Mode workouts are unaffected.</p><div class="demo-day-buttons">'+
- Object.entries(demoDays).map(([d,item])=>'<button type="button" class="'+(date===d?'demo-selected':'')+'" onclick="AthleteCatalog.choose(\''+d+'\')">'+item.emoji+' '+esc('Turkish Get-Up Guide Test')+'<small>'+esc(d)+'</small></button>').join('')+'</div></section>';
+ Object.entries(demoDays).map(([d,item])=>'<button type="button" class="'+(date===d?'demo-selected':'')+'" onclick="AthleteCatalog.choose(\''+d+'\')">'+item.emoji+' '+esc('Exercise Guide Gallery')+'<small>'+esc(d)+'</small></button>').join('')+'</div></section>';
 }
 function choose(d){if(!state.demo||!demoDays[d])return;window.AthleteTimer?.pause?.();date=d;window.AthleteFlow?.leave?.('Workout');tab='Workout';render()}
-window.AthleteCatalog={demoDate:'2026-12-08',demoDays,definition,timerConfig,checkStage,input,view,picker,choose};
+window.AthleteCatalog={demoDate:'2026-12-09',demoDays,definition,timerConfig,checkStage,input,view,picker,choose};
 })();
