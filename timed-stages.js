@@ -36,15 +36,19 @@ function setVolume(value){
 function cueStatus(){
  const el=document.getElementById('cardio-audio-status');
  if(el)el.textContent=audioWarn||(cueEnabled?'Countdown sounds enabled. Tap Test Beep to verify your iPhone audio and music mix.':'Countdown sounds off. Enable them, then tap Test Beep to hear a sample.');
+ const mode=document.getElementById('timer-audio-mode');if(mode)mode.value=audioMode;
  const toggle=document.getElementById('cardio-audio-toggle');if(toggle)toggle.checked=cueEnabled;
  const volume=document.getElementById('cardio-audio-volume');if(volume)volume.value=String(cueVolume);
  const volumeLabel=document.getElementById('cardio-audio-volume-label');if(volumeLabel)volumeLabel.textContent=cueVolume+'%';
 }
+let audioMode='ambient';
+try{if(localStorage.getItem('athlete-hq-audio-mode')==='playback')audioMode='playback'}catch(e){}
+function setAudioMode(mode){audioMode=mode==='playback'?'playback':'ambient';try{localStorage.setItem('athlete-hq-audio-mode',audioMode)}catch(e){}if(cueEnabled)initAudio();cueStatus()}
 function initAudio(){
  if(!cueEnabled)return null;
  try{
   // Ambient requests mixing instead of exclusive playback, when supported.
-  if(navigator.audioSession)navigator.audioSession.type='ambient';
+  if(navigator.audioSession){try{navigator.audioSession.type=audioMode}catch(e){}}
   const Context=window.AudioContext||window.webkitAudioContext;
   if(!Context){audioWarn='Audio is not supported by this browser.';cueStatus();return null}
   if(!audioContext||audioContext.state==='closed')audioContext=new Context();
@@ -266,6 +270,6 @@ function clearDemoDay(day){
  if(activeIdentity===identity)sync();
 }
 function externalWake(active){externalRunning=!!active;if(externalRunning){if(!wakeSentinel&&!wakeRequest&&wakeState!=='denied'&&wakeState!=='unsupported')acquireWake()}else if(!timer.running&&wakeSentinel)releaseWake();wakeMessage()}
-window.AthleteTimer={externalWake,unlockAudio:initAudio,beep:playCue,stage,toggle,reset,clearDemoDay,sync,start,pause,setCues,setVolume,testSound,cueSettings:()=>cueEnabled,cueVolume:()=>cueVolume,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
+window.AthleteTimer={setAudioMode,audioMode:()=>audioMode,externalWake,unlockAudio:initAudio,beep:playCue,stage,toggle,reset,clearDemoDay,sync,start,pause,setCues,setVolume,testSound,cueSettings:()=>cueEnabled,cueVolume:()=>cueVolume,debug:{get:()=>({...timer,remaining:left()}),tick,pause,cueTick,centerStage}};
 if(typeof render==='function')render();
 })();
