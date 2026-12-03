@@ -6,7 +6,7 @@
  * kind: 'timed' or 'strength'; stages use seconds for test sessions.
  * Demo definitions never write to Real Mode records.
  */
-const demoDays={'2026-12-05':{emoji:'🧪🎬',title:'Exercise Guide Demo',type:'Quick interface test',focus:'Open the question marks and test animation playback.',detail:'Software preview only. No physical activity needed.',kind:'strength',exercises:['Dumbbell curl','Seated cable row']}};
+const demoDays={'2026-12-06':{emoji:'🧪🎬',title:'Complete Guide Demo',type:'Complete fictional session',focus:'Preview guides, log fictional results, add extras and save.',detail:'Software preview only. No physical activity needed.',kind:'strength',exercises:['Dumbbell curl','Seated cable row']}};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function definition(){return state.demo?demoDays[date]||null:null}
 function timerConfig(){
@@ -41,15 +41,15 @@ function timedView(def){
 }
 function input(key,value){if(!state.demo||!definition()||!['timed','mixed'].includes(definition().kind))return;const rec=record();rec.notes=rec.notes||{};rec.notes['cardio:'+key]=String(value).slice(0,400);save()}
 function liftView(def){
- return '<section class="demo-test-banner"><span class="pill">🧪 DEMO · FICTIONAL LIFTING</span><h3>Lift day test</h3><p>Tap the question marks to preview the guide, pause playback and compare speeds.</p></section>'+
+ return '<section class="demo-test-banner"><span class="pill">🧪 DEMO · FICTIONAL LIFTING</span><h3>Lift day test</h3><p>Preview both guides, enter fictional results, add Extra Training and finish the session.</p></section>'+
  def.exercises.map(name=>exercise(name)).join('');
 }
 function view(){const def=definition();if(!def)return '';return def.kind==='mixed'?timedView(def)+ '<section><h3>Fictional strength & core entries</h3><p>Enter sample values only. For plank, use the reps field as seconds.</p></section>'+def.exercises.map(name=>exercise(name)).join('')+restWidget()+sprint():def.kind==='timed'?timedView(def):liftView(def)}
 function picker(){
  if(!state.demo)return '';
  return '<section class="demo-day-selector"><h3>🧪 Feature demo</h3><p>One fictional test session. Your Real Mode workouts are unaffected.</p><div class="demo-day-buttons">'+
- Object.entries(demoDays).map(([d,item])=>'<button type="button" class="'+(date===d?'demo-selected':'')+'" onclick="AthleteCatalog.choose(\''+d+'\')">'+item.emoji+' '+esc('Exercise guide test')+'<small>'+esc(d)+'</small></button>').join('')+'</div></section>';
+ Object.entries(demoDays).map(([d,item])=>'<button type="button" class="'+(date===d?'demo-selected':'')+'" onclick="AthleteCatalog.choose(\''+d+'\')">'+item.emoji+' '+esc('Complete Guide Test')+'<small>'+esc(d)+'</small></button>').join('')+'</div></section>';
 }
 function choose(d){if(!state.demo||!demoDays[d])return;window.AthleteTimer?.pause?.();date=d;window.AthleteFlow?.leave?.('Workout');tab='Workout';render()}
-window.AthleteCatalog={demoDate:'2026-12-05',demoDays,definition,timerConfig,checkStage,input,view,picker,choose};
+window.AthleteCatalog={demoDate:'2026-12-06',demoDays,definition,timerConfig,checkStage,input,view,picker,choose};
 })();
