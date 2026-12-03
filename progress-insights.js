@@ -14,7 +14,7 @@ const bench=['Bench press','Incline bench press','Dumbbell bench press','Overhea
 const legs=['Squat','Deadlift','Romanian deadlift','Leg press','Split squat','Lunge','Leg curl','Calf raise'];
 const power=['Power clean','Hang clean','Power snatch','Clean & jerk','Box jump','Push press'];
 const core=['Plank','Side plank','Dead bug','Bird dog','Reverse crunch','Cable crunch','Pallof press','Hollow hold','Hanging knee raise','Russian twist'];
-const timedCore=name=>/plank|hold|wall sit/.test(lower(name));
+const timedCore=name=>window.AthleteExtra?.meta(name)?.t==='hold'||/plank|hold|wall sit/.test(lower(name));
 const group={
  upper:{emoji:'💪🏋️',title:'Upper Body',sub:'Pressing, pulling and upper-body strength'},
  lower:{emoji:'🦵🏋️',title:'Lower Body',sub:'Squats, hinges and leg strength'},
@@ -27,6 +27,7 @@ const group={
 };
 function modeCheck(){const mode=state.demo?'demo':'real';if(priorMode!==mode){category=null;selected=null;metric='max';showHistory=false;priorMode=mode}}
 function sortGroup(name){
+ const known=window.AthleteExtra?.meta(name);if(known)return known.g;
  const s=lower(name);
  if(/clean|snatch|explosive|power|jump|plyo|jerk|high pull|throw/.test(s))return 'power';
  if(/plank|crunch|dead bug|bird dog|pallof|hollow|sit.up|knee raise|leg raise|russian twist|ab wheel|core|anti.rotation/.test(s))return 'core';
@@ -36,7 +37,8 @@ function sortGroup(name){
 function namesFor(cat){
  const base=cat==='upper'?bench:cat==='lower'?legs:cat==='core'?core:power;
  const names=new Set(base);
- for(const d of dates())for(const name of Object.keys(data()[d]?.sets||{}))if(sortGroup(name)===cat)names.add(name);
+ for(const d of dates())for(const name of Object.keys(data()[d]?.sets||{}))if(sortGroup(name)===cat)names.add(window.AthleteExtra?.canonical(name)||name);
+ for(const d of dates())for(const x of window.AthleteExtra?.entries(data()[d])||[])if(x.g===cat)names.add(x.name);
  return [...names].sort((a,b)=>{
   const ia=base.findIndex(x=>lower(x)===lower(a)),ib=base.findIndex(x=>lower(x)===lower(b));
   if(ia!==-1||ib!==-1)return (ia===-1?999:ia)-(ib===-1?999:ib);
@@ -46,7 +48,7 @@ function namesFor(cat){
 function strength(name){
  const out=[];
  for(const date of dates()){
-  const sets=(data()[date]?.sets||{})[name]||[];
+  const sets=window.AthleteExtra?.sets(data()[date],name)||((data()[date]?.sets||{})[name]||[]);
   const valid=sets.map(s=>({w:numeric(s?.w),r:numeric(s?.r)})).filter(s=>s.w!==null&&s.r!==null&&s.r>0);
   if(valid.length)out.push({date,max:Math.max(...valid.map(s=>s.w)),volume:valid.reduce((sum,s)=>sum+s.w*s.r,0),reps:valid.reduce((sum,s)=>sum+s.r,0),sets:valid.length});
  }
@@ -55,7 +57,7 @@ function strength(name){
 function coreResults(name){
  const out=[],hold=timedCore(name);
  for(const date of dates()){
-  const sets=(data()[date]?.sets||{})[name]||[];
+  const sets=window.AthleteExtra?.sets(data()[date],name)||((data()[date]?.sets||{})[name]||[]);
   // Existing strength records store repetitions in r. For timed holds,
   // that same value represents seconds. Bodyweight sets need no weight.
   const valid=sets.map(set=>numeric(set?.r??set?.seconds)).filter(v=>v!==null&&v>0);
@@ -66,19 +68,19 @@ function coreResults(name){
 }
 function distances(){
  const set=new Set(['10m','20m','30m','Flying 10m','100m','200m']);
- for(const date of dates())for(const r of data()[date]?.sprints||[])if(r?.d)set.add(String(r.d));
+ for(const date of dates())for(const r of (window.AthleteExtra?.sprintRows(data()[date])||data()[date]?.sprints||[]))if(r?.d)set.add(String(r.d));
  return [...set];
 }
 function sprints(distance){
  return dates().map(date=>{
-  const times=(data()[date]?.sprints||[]).filter(x=>String(x?.d)===distance).map(x=>numeric(x.t)).filter(x=>x!==null&&x>0);
+  const times=(window.AthleteExtra?.sprintRows(data()[date])||data()[date]?.sprints||[]).filter(x=>String(x?.d)===distance).map(x=>numeric(x.t)).filter(x=>x!==null&&x>0);
   return times.length?{date,time:Math.min(...times),attempts:times.length}:null
  }).filter(Boolean);
 }
 function cardio(){
  return dates().map(date=>{
   const n=data()[date]?.notes||{};
-  const minutes=numeric(n['cardio:minutes']),distance=numeric(n['cardio:distance']),effort=numeric(n['cardio:effort']);
+  const extra=(window.AthleteExtra?.entries(data()[date])||[]).filter(x=>x.t==='cardio');const sum=(base,k)=>{const a=[numeric(base),...extra.map(x=>numeric(x[k]))].filter(x=>x!==null);return a.length?a.reduce((s,v)=>s+v,0):null};const minutes=sum(n['cardio:minutes'],'a'),distance=sum(n['cardio:distance'],'b'),effort=numeric(n['cardio:effort']);
   const intervals=Object.keys(n).filter(k=>(k.startsWith('cardio:stage-run-')||k.startsWith('demo:stage-run-'))&&n[k]==='yes').length;
   if(minutes===null&&distance===null&&effort===null&&!intervals)return null;
   return {date,minutes,distance,effort:effort!==null&&effort<=10?effort:null,intervals};
@@ -131,8 +133,8 @@ function categoryView(){
  if(category==='upper'||category==='lower'||category==='power'||category==='core'){
   const names=namesFor(category);
   out+='<p class="progress-list-intro">'+(category==='core'?'Select a core exercise to review recorded reps or hold time. No results appear until logged.':'Choose a lift to view its best logged result, session history and a simple progress graph.')+'</p><div class="progress-lift-list">';
-  for(const name of names){const rows=category==='core'?coreResults(name):strength(name),best=rows.length?(category==='core'?fmt(Math.max(...rows.map(r=>r.best)))+(timedCore(name)?' sec':' reps'):fmt(Math.max(...rows.map(r=>r.max)))+' lb'):'Not logged yet';
-   out+=tile((category==='core'?'core:':'lift:')+name,category==='upper'?'🏋️':category==='lower'?'🦵':category==='core'?'🧱':'⚡',name,rows.length?rows.length+' dated session'+(rows.length===1?'':'s'):'No entries yet',best);
+  for(const name of names){const simple=category==='core'||['hold','reps'].includes(window.AthleteExtra?.meta(name)?.t);const rows=simple?coreResults(name):strength(name),best=rows.length?(simple?fmt(Math.max(...rows.map(r=>r.best)))+(timedCore(name)?' sec':' reps'):fmt(Math.max(...rows.map(r=>r.max)))+' lb'):'Not logged yet';
+   out+=tile((simple?'core:':'lift:')+name,category==='upper'?'🏋️':category==='lower'?'🦵':category==='core'?'🧱':'⚡',name,rows.length?rows.length+' dated session'+(rows.length===1?'':'s'):'No entries yet',best);
   }
   return out+'</div>';
  }
