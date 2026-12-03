@@ -16,18 +16,19 @@ function extract(d,record){
  const stages=Object.keys(notes).filter(k=>(k.startsWith('cardio:stage-')||k.startsWith('demo-step-')||k.startsWith('demo:stage-run-'))&&(notes[k]==='yes'||notes[k]==='done')).length;
  const cardio=cardioKeys.filter(k=>hasValue(notes['cardio:'+k])).map(k=>({key:k,value:notes['cardio:'+k]}));
  const done=notes['session:completed']==='yes';
- const hasTraining=sets.length>0||sprints.length>0||stages>0||cardio.length>0||done;
+ const extras=window.AthleteExtra?.entries(record)||[];
+ const hasTraining=extras.length>0||sets.length>0||sprints.length>0||stages>0||cardio.length>0||done;
  if(!hasTraining)return null;
  const exerciseCount=sets.length,setCount=sets.reduce((n,x)=>n+x.sets.length,0);
  const isCardio=cardio.length>0||Object.keys(notes).some(k=>k.startsWith('cardio:stage-'));
  const title=state.demo&&d==='2026-12-02'?'Return to Running · Demo':state.demo&&d==='2026-12-01'?'Strength Lab · Demo':isCardio?'Return to Running 01':exerciseCount?'Strength training':sprints.length?'Sprint session':state.demo?'Guided demo session':'Workout session';
- const chips=[];
+ const chips=[];if(extras.length)chips.push(extras.length+' extra entries');
  if(setCount)chips.push(setCount+' set'+(setCount===1?'':'s')+' · '+exerciseCount+' exercise'+(exerciseCount===1?'':'s'));
  if(sprints.length)chips.push(sprints.length+' sprint time'+(sprints.length===1?'':'s'));
  if(hasValue(notes['cardio:minutes']))chips.push(notes['cardio:minutes']+' min cardio');
  if(stages)chips.push(stages+' checklist steps');
  if(!chips.length)chips.push('Session marked finished');
- return {date:d,title,done,sets,sprints,cardio,stages,notes,summary:chips.slice(0,3).join(' · '),exerciseCount,setCount};
+ return {date:d,title,done,extras,sets,sprints,cardio,stages,notes,summary:chips.slice(0,3).join(' · '),exerciseCount,setCount};
 }
 function entries(){const out=[];for(const [d,record] of Object.entries(records())){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!record||typeof record!=='object')continue;const row=extract(d,record);if(row)out.push(row)}return out.sort((a,b)=>b.date.localeCompare(a.date))}
 function updateMode(){const mode=state.demo?'sample':'real';if(mode!==lastMode){screen='recent';selected='';lastMode=mode}}
@@ -46,7 +47,7 @@ function noteRow(label,value){return '<div class="history-detail-row"><span>'+es
 function detail(){
  const row=entries().find(x=>x.date===selected);
  if(!row)return '<section class="history-panel"><button onclick="AthleteHistory.back()">← Back to history</button><p>This date has no workout entries in the current mode.</p></section>';
- const otherNotes=Object.entries(row.notes).filter(([k,v])=>hasValue(v)&&!k.startsWith('cardio:')&&!k.startsWith('demo-step-')&&!k.startsWith('session:')&&k!=='day-status');
+ const otherNotes=Object.entries(row.notes).filter(([k,v])=>hasValue(v)&&!k.startsWith('cardio:')&&!k.startsWith('demo-step-')&&!k.startsWith('session:')&&!k.startsWith('extra:')&&k!=='day-status');
  const completePairs=row.sets.flatMap(x=>x.sets).filter(s=>s.w!==null&&s.r!==null&&Number.isFinite(Number(s.w))&&Number.isFinite(Number(s.r)));
  const volume=completePairs.reduce((sum,s)=>sum+Number(s.w)*Number(s.r),0),reps=completePairs.reduce((sum,s)=>sum+Number(s.r),0);
  return '<section class="history-panel history-detail"><div class="history-detail-header"><button type="button" class="history-viewall" onclick="AthleteHistory.back()">← '+(screen==='detail-all'?'All dates':'Recent sessions')+'</button><span class="pill">'+(state.demo?'DEMO':'REAL')+' MODE</span></div>'+
@@ -55,6 +56,7 @@ function detail(){
  (row.sets.length?'<section class="history-subsection"><h3>🏋️ Strength results</h3>'+row.sets.map(x=>'<div class="history-exercise"><b>'+escape(x.name)+'</b>'+x.sets.map(s=>noteRow('Set '+s.number,(s.w===null?'—':s.w+' lb')+' × '+(s.r===null?'—':s.r+' reps'))).join('')+'</div>').join('')+'</section>':'')+
  (row.sprints.length?'<section class="history-subsection"><h3>⚡ Sprint times</h3>'+row.sprints.map((x,i)=>noteRow((i+1)+'. '+x.d,x.t+' s')).join('')+'</section>':'')+
  (row.cardio.length||row.stages?'<section class="history-subsection"><h3>🚶 Cardio results</h3>'+row.cardio.map(x=>noteRow(({minutes:'Time completed',effort:'Effort (0–10)',distance:'Distance (miles)',feeling:'Session feeling',notes:'Cardio notes'})[x.key]||x.key,x.value)).join('')+(row.stages?noteRow('Stages checked',row.stages+' recorded'):'')+'</section>':'')+
+ (row.extras.length?'<section class="history-subsection"><h3>Extra training</h3>'+row.extras.map(x=>noteRow(x.name,window.AthleteExtra.describe(x))).join('')+'</section>':'')+
  (otherNotes.length?'<section class="history-subsection"><h3>📝 Session notes</h3>'+otherNotes.map(([k,v])=>'<div class="history-note"><b>'+escape(k)+'</b><p>'+escape(v)+'</p></div>').join('')+'</section>':'')+
  '<div class="history-footer"><span class="history-status '+(row.done?'finished':'logged')+'">'+(row.done?'✓ Marked finished':'Results logged')+'</span><button type="button" onclick="AthleteHistory.goToWorkout(\''+row.date+'\')">Open workout date</button></div></section>';
 }
