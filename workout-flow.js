@@ -25,7 +25,7 @@ function hasWork(r){
  const n=r.notes||{};
  const hasCardio=Object.keys(n).some(k=>k.startsWith('cardio:')&&(n[k]==='yes'||(n[k]!==''&&n[k]!==null&&n[k]!==undefined&&!k.startsWith('cardio:stage-'))));
  const hasDemo=Object.keys(n).some(k=>(k.startsWith('demo-step-')&&n[k]==='done')||(k.startsWith('demo:stage-run-')&&n[k]==='yes'));
- return hasSets||hasSprints||hasCardio||hasDemo;
+ return hasSets||hasSprints||hasCardio||hasDemo||!!window.AthleteExtra?.entries(r).length;
 }
 function finished(){return getRec().notes?.['session:completed']==='yes'}
 function kind(){
@@ -68,7 +68,7 @@ function workout(){
  const k=kind();
  const body=state.demo?(window.AthleteCatalog?.view()||demoWorkout()):(dayStatus(date)==='cardio'?(window.AthleteCardio?.view(date)||emptyWorkoutCard()):emptyWorkoutCard());
  return '<section class="guided-workout-header"><div class="guided-steps"><span>✓ Prepare</span><span class="guided-current">2 · Train</span><span>3 · Saved</span></div><div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><span class="guided-workout-kind">'+esc(k.type)+'</span><p>'+esc(k.detail)+'</p><div class="guided-focus"><b>Focus today</b><span>'+esc(k.focus)+'</span></div></section>'+
- body+
+ body+(window.AthleteExtra?.view()||'')+
  '<section class="guided-save-panel"><div class="guided-save-head"><span aria-hidden="true">💾</span><div><h3>Finish & save your session</h3><p>Your workout stays editable, even after you finish.</p></div></div>'+
  (notice?'<p class="guided-error" role="alert">'+esc(notice)+'</p>':'')+
  '<button type="button" class="primary" onclick="AthleteFlow.finish()">✓ Finish & Save Workout</button><button type="button" onclick="AthleteFlow.home()">Back to workout home</button><small>Records save locally as you log. Finishing marks the session complete; cloud sync may still be pending.</small></section>';
@@ -109,7 +109,7 @@ function saved(){
  return '<section class="guided-saved"><div class="guided-steps"><span>✓ Prepare</span><span>✓ Train</span><span class="guided-current">3 · Saved</span></div>'+
  '<div class="guided-saved-check" aria-hidden="true">✓</div><div class="guided-emoji small" aria-hidden="true">'+k.emoji+'</div>'+
  '<h2>Workout Saved!</h2><p>Your '+esc(k.title)+' is marked completed and stored on this device.</p>'+
- '<span class="guided-badge done">✓ Completed · '+esc(date)+'</span>'+summary()+
+ '<span class="guided-badge done">✓ Completed · '+esc(date)+'</span>'+summary()+(window.AthleteExtra?.summary(getRec())||'')+
  '<p class="guided-sync-note">✓ Local save verified. Cloud sync may still be pending—check your account’s sync status.</p>'+
  '<div class="guided-day-actions"><button class="primary" type="button" onclick="AthleteFlow.home()">← Workout Home</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>'+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset Demo Workout</button>':'')+'</div></section>';
 }
