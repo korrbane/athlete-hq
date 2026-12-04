@@ -1,4 +1,4 @@
-const CACHE='athlete-hq-v65';
+const CACHE='athlete-hq-v66';
 const VERIFIED='athlete-hq-verified-shell';
 const ASSETS=['./index.html','./manifest.json','./icon.png','./icon512.png','./cloud-sync.js','./profile.js','./cardio-session.js','./progress-insights.js','./workout-history.js','./timed-stages.js','./workout-flow.js','./workout-catalog.js'];
 const shell=new URL('index.html',self.registration.scope).href;
@@ -9,11 +9,11 @@ async function navigation(request){
  try{
  const url=new URL(shell);url.searchParams.set('launch',Date.now());
  const fresh=await fetch(url.href,{cache:'no-store'});
- if(fresh.ok&&await version(fresh)>=Math.max(100059,await version(saved))){await cache.put(shell,fresh.clone());return fresh}
+ if(fresh.ok&&await version(fresh)>=Math.max(100060,await version(saved))){await cache.put(shell,fresh.clone());return fresh}
  }catch(e){}
- if(saved&&await version(saved)>=100059)return saved;
+ if(saved&&await version(saved)>=100060)return saved;
  const installed=await (await caches.open(CACHE)).match(shell);
- if(installed&&await version(installed)>=100059)return installed;
+ if(installed&&await version(installed)>=100060)return installed;
  return new Response('Athlete HQ needs an internet connection to finish updating. Please reopen when connected.',{status:503,headers:{'Content-Type':'text/plain'}});
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
