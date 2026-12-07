@@ -132,7 +132,7 @@ function check(i,value){
  if(go)go.disabled=!all;
  if(row)row.classList.toggle('checked',!!value);
 }
-function next(){if(page!=='prep'||!checked.every(Boolean))return;page='workout';render()}
+function next(){load();if(page!=='prep')return;const boxes=PREP.map((_,i)=>document.getElementById('guided-prep-box-'+i));if(boxes.every(Boolean)){checked=boxes.map(b=>b.checked);persist()}if(!checked.every(Boolean))return;page='workout';try{render()}catch(e){page='prep';render();const el=document.getElementById('guided-go');if(el){const msg=document.createElement('p');msg.setAttribute('role','alert');msg.textContent='Workout could not open: '+(e.message||String(e));el.parentElement.after(msg)}}}
 function home(){window.AthleteCatalog?.pauseGuided?.();page='home';notice='';window.AthleteTimer?.pause?.();render()}
 function leave(next){if(next!=='Workout'||(typeof tab==='string'&&tab!=='Workout')){if(page==='workout'){window.AthleteCatalog?.pauseGuided?.();window.AthleteTimer?.pause?.();}page='home';notice=''}}
 function edit(){page='workout';notice='';render()}
