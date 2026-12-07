@@ -1,4 +1,4 @@
-const CACHE='athlete-hq-v70';
+const CACHE='athlete-hq-v71';
 const VERIFIED='athlete-hq-verified-shell';
 const ASSETS=['./index.html','./manifest.json','./icon.png','./icon512.png','./cloud-sync.js','./profile.js','./cardio-session.js','./progress-insights.js','./workout-history.js','./timed-stages.js','./workout-flow.js','./workout-catalog.js'];
 const shell=new URL('index.html',self.registration.scope).href;
