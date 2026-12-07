@@ -1,4 +1,4 @@
-const CACHE='athlete-hq-v79';
+const CACHE='athlete-hq-v80';
 const VERIFIED='athlete-hq-verified-shell';
 const ASSETS=['./index.html','./manifest.json','./icon.png','./icon512.png','./cloud-sync.js','./profile.js','./cardio-session.js','./progress-insights.js','./workout-history.js','./timed-stages.js','./workout-flow.js','./workout-catalog.js'];
 const shell=new URL('index.html',self.registration.scope).href;
@@ -17,7 +17,7 @@ async function navigation(request){
  return new Response('Athlete HQ needs an internet connection to finish updating. Please reopen when connected.',{status:503,headers:{'Content-Type':'text/plain'}});
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.allSettled(ASSETS.map(x=>c.add(new Request(new URL(x,self.registration.scope),{cache:'reload'}))));await self.skipWaiting()})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();await Promise.all((await caches.keys()).filter(k=>k.startsWith('athlete-hq-')&&k!==CACHE&&k!==VERIFIED&&k!=='athlete-hq-v78').map(k=>caches.delete(k)))})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();await Promise.all((await caches.keys()).filter(k=>k.startsWith('athlete-hq-')&&k!==CACHE&&k!==VERIFIED&&k!=='athlete-hq-v79').map(k=>caches.delete(k)))})()));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('fetch',event=>{
  const r=event.request;if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin)return;
