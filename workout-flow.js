@@ -30,6 +30,7 @@ function finished(){return getRec().notes?.['session:completed']==='yes'}
 function kind(){
  const rec=getRec(),exercise=Object.keys(rec.sets||{}).filter(k=>Array.isArray(rec.sets[k])&&rec.sets[k].some(s=>s&&((s.w??'')!==''||(s.r??'')!=='')));
  const combined=exercise.join(' ').toLowerCase();
+ if(!state.demo&&window.AthleteCatalog?.definition())return {...window.AthleteCatalog.definition(),type:'Baseline workout',detail:'Record actual results; prioritize controlled technique.'};
  if(state.demo){const demo=window.AthleteCatalog?.definition();if(demo)return demo;return {emoji:'🧪',title:'Training Demo',type:'Demo workout',focus:'Choose a demo date to try the app.',detail:'Fictional entries only.'}}
  if(date==='2026-11-30'||Object.keys(rec.notes||{}).some(k=>k.startsWith('cardio:')))return {emoji:'🏃⚡',title:'Return to Running 01',type:'Speed-endurance day',focus:'Controlled running intervals, smooth breathing, steady mechanics, and relaxed recoveries.',detail:'Focus on consistent, repeatable effort rather than an all-out sprint. Return-to-running requires specific medical clearance while your hand is healing.'};
  if(exercise.length){
@@ -39,7 +40,7 @@ function kind(){
  if((rec.sprints||[]).length)return {emoji:'🏃💨',title:'Speed Session',type:'Sprints & acceleration',focus:'Review recorded sprint distances, timing, and controlled technique.',detail:'See each timed effort and how it felt.'};
  return {emoji:'📅✨',title:'Workout Day',type:'Training session',focus:'Open your training plan when it is ready.',detail:'Prepare, then focus on completing and logging your session.'};
 }
-function isAvailable(){return state.demo||date==='2026-11-30'||hasWork(getRec())||finished()}
+function isAvailable(){return !!window.AthleteCatalog?.definition()||state.demo||date==='2026-11-30'||hasWork(getRec())||finished()}
 function currentPage(){load();return page}
 function isWorkoutActive(){return currentPage()==='workout'}
 function card(){
@@ -65,7 +66,7 @@ function prep(){
 }
 function workout(){
  const k=kind();
- const body=state.demo?(window.AthleteCatalog?.view()||demoWorkout()):(dayStatus(date)==='cardio'?(window.AthleteCardio?.view(date)||emptyWorkoutCard()):emptyWorkoutCard());
+ const body=window.AthleteCatalog?.definition()?window.AthleteCatalog.view():state.demo?(window.AthleteCatalog?.view()||demoWorkout()):(dayStatus(date)==='cardio'?(window.AthleteCardio?.view(date)||emptyWorkoutCard()):emptyWorkoutCard());
  return '<section class="guided-workout-header"><div class="guided-steps"><span>✓ Prepare</span><span class="guided-current">2 · Train</span><span>3 · Saved</span></div><div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><span class="guided-workout-kind">'+esc(k.type)+'</span><p>'+esc(k.detail)+'</p><div class="guided-focus"><b>Focus today</b><span>'+esc(k.focus)+'</span></div></section>'+
  body+(window.AthleteCatalog?.isGuided()?'' : (window.AthleteExtra?.view()||''))+(window.AthleteCatalog?.isGuided()&&!window.AthleteCatalog?.atReview()?'':(
  '<section class="guided-save-panel"><div class="guided-save-head"><span aria-hidden="true">💾</span><div><h3>Finish & save your session</h3><p>Your workout stays editable, even after you finish.</p></div></div>'+
