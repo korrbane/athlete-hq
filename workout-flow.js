@@ -50,7 +50,7 @@ function card(){
  '<div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><p class="guided-card-focus">'+esc(k.focus)+'</p>'+
  '<div class="guided-day-actions">'+
  (done?'<button class="primary" type="button" onclick="AthleteFlow.openSaved()">✓ View Completed Workout</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>':
- '<button class="primary" type="button" onclick="AthleteFlow.start()">'+(logged?'Continue Session':'Start Session')+' <span aria-hidden="true">→</span></button>')+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset Demo Workout</button>':'')+'</div></section>'+
+ '<button class="primary" type="button" onclick="AthleteFlow.start()">'+(logged?'Continue Session':'Start Session')+' <span aria-hidden="true">→</span></button>')+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset Demo Workout</button>':date==='2026-12-07'?'<button type="button" onclick="AthleteFlow.resetToday()">Reset Today’s Test Results</button>':'')+'</div></section>'+
  (done?'<p class="guided-footnote">Saved locally. Any pending cloud sync is handled separately in your account.</p>':'');
 }
 function progressMark(){return '<div class="guided-steps" aria-label="Workout steps"><span class="guided-current">1 · Prepare</span><span>2 · Train</span><span>3 · Saved</span></div>'}
@@ -134,6 +134,8 @@ function check(i,value){
  if(row)row.classList.toggle('checked',!!value);
 }
 function next(){load();if(page!=='prep')return;const boxes=PREP.map((_,i)=>document.getElementById('guided-prep-box-'+i));if(boxes.every(Boolean)){checked=boxes.map(b=>b.checked);persist()}if(!checked.every(Boolean))return;page='workout';try{render()}catch(e){page='prep';render();const el=document.getElementById('guided-go');if(el){const msg=document.createElement('p');msg.setAttribute('role','alert');msg.textContent='Workout could not open: '+(e.message||String(e));el.parentElement.after(msg)}}}
+function backToPrep(){load();window.AthleteCatalog?.pauseGuided?.();window.AthleteTimer?.pause?.();page='prep';notice='';render()}
+function resetToday(){load();if(state.demo||date!=='2026-12-07')return;if(!confirm('Clear test workout results for December 7 only? Other days and recovery notes are preserved.'))return;const rec=record();rec.sets={};rec.sprints=[];for(const k of Object.keys(rec.notes||{})){if(/^(integrated:|session:|cardio:|extra:|demo:)/.test(k))delete rec.notes[k]}save();window.AthleteCatalog?.resetSteps?.();checked=Array(PREP.length).fill(false);persist();page='home';notice='';render()}
 function home(){window.AthleteCatalog?.pauseGuided?.();page='home';notice='';window.AthleteTimer?.pause?.();render()}
 function leave(next){if(next!=='Workout'||(typeof tab==='string'&&tab!=='Workout')){if(page==='workout'){window.AthleteCatalog?.pauseGuided?.();window.AthleteTimer?.pause?.();}page='home';notice=''}}
 function edit(){page='workout';notice='';render()}
@@ -179,6 +181,6 @@ function resetDemo(){
  page='home';notice='';render();
 }
 function KEY_FOR_RECORDS(){return 'athlete-hq-v1'}
-window.AthleteFlow={view,start,check,next,home,leave,edit,openSaved,finish,resetDemo,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
+window.AthleteFlow={view,start,check,next,backToPrep,resetToday,home,leave,edit,openSaved,finish,resetDemo,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
 if(typeof render==='function')render();
 })();
