@@ -3,11 +3,10 @@
 const STORE='athlete-hq-guided-workout-v1';
 const PREP=[
  ['💨','Inhaler & breathing plan','Follow your own prescribed pre-exercise instructions, and bring your prescribed inhaler if needed. Only take medicine as directed.'],
- ['💧','Water bottle','Fill and pack water for your workout.'],
+ ['💧','Water / Shaker','Fill and pack your water bottle or shaker with water.'],
  ['🔑','Keys & phone','Check your gym access, keys, and charged phone.'],
  ['🎧','Headphones','Pack your headphones if you use them.'],
- ['👟','Workout clothes & shoes','Have comfortable workout clothes and suitable shoes ready.'],
- ['🥤','Shaker or recovery drink','Pack it if you use one, or check this off as not needed.']
+ ['👟','Workout clothes & shoes','Have comfortable workout clothes and suitable shoes ready.']
 ];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let key='',page='home',checked=Array(PREP.length).fill(false),notice='';
@@ -25,7 +24,7 @@ function hasWork(r){
  const n=r.notes||{};
  const hasCardio=Object.keys(n).some(k=>k.startsWith('cardio:')&&(n[k]==='yes'||(n[k]!==''&&n[k]!==null&&n[k]!==undefined&&!k.startsWith('cardio:stage-'))));
  const hasDemo=Object.keys(n).some(k=>(k.startsWith('demo-step-')&&n[k]==='done')||(k.startsWith('demo:stage-run-')&&n[k]==='yes'));
- return hasSets||hasSprints||hasCardio||hasDemo||!!window.AthleteExtra?.entries(r).length;
+ return hasSets||hasSprints||hasCardio||hasDemo||['demo:segments','demo:grip'].some(k=>{try{return JSON.parse(n[k]||'[]').length>0}catch(e){return false}})||!!window.AthleteExtra?.entries(r).length;
 }
 function finished(){return getRec().notes?.['session:completed']==='yes'}
 function kind(){
@@ -68,10 +67,10 @@ function workout(){
  const k=kind();
  const body=state.demo?(window.AthleteCatalog?.view()||demoWorkout()):(dayStatus(date)==='cardio'?(window.AthleteCardio?.view(date)||emptyWorkoutCard()):emptyWorkoutCard());
  return '<section class="guided-workout-header"><div class="guided-steps"><span>✓ Prepare</span><span class="guided-current">2 · Train</span><span>3 · Saved</span></div><div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><span class="guided-workout-kind">'+esc(k.type)+'</span><p>'+esc(k.detail)+'</p><div class="guided-focus"><b>Focus today</b><span>'+esc(k.focus)+'</span></div></section>'+
- body+(window.AthleteExtra?.view()||'')+
+ body+(window.AthleteCatalog?.isGuided()?'' : (window.AthleteExtra?.view()||''))+(window.AthleteCatalog?.isGuided()&&!window.AthleteCatalog?.atReview()?'':(
  '<section class="guided-save-panel"><div class="guided-save-head"><span aria-hidden="true">💾</span><div><h3>Finish & save your session</h3><p>Your workout stays editable, even after you finish.</p></div></div>'+
  (notice?'<p class="guided-error" role="alert">'+esc(notice)+'</p>':'')+
- '<button type="button" class="primary" onclick="AthleteFlow.finish()">✓ Finish & Save Workout</button><button type="button" onclick="AthleteFlow.home()">Back to workout home</button><small>Records save locally as you log. Finishing marks the session complete; cloud sync may still be pending.</small></section>';
+ '<button type="button" class="primary" onclick="AthleteFlow.finish()">✓ Finish & Save Workout</button><button type="button" onclick="AthleteFlow.home()">Back to workout home</button><small>Records save locally as you log. Finishing marks the session complete; cloud sync may still be pending.</small></section>'));
 }
 function summary(){
  const rec=getRec(),notes=rec.notes||{},def=window.AthleteCatalog?.definition(),exerciseEntries=Object.entries(rec.sets||{}).filter(([name,items])=>Array.isArray(items)&&items.some(s=>s&&((s.w??'')!==''||(s.r??'')!=='')));
@@ -134,8 +133,8 @@ function check(i,value){
  if(row)row.classList.toggle('checked',!!value);
 }
 function next(){if(page!=='prep'||!checked.every(Boolean))return;page='workout';render()}
-function home(){page='home';notice='';window.AthleteTimer?.pause?.();render()}
-function leave(next){if(next!=='Workout'||(typeof tab==='string'&&tab!=='Workout')){if(page==='workout')window.AthleteTimer?.pause?.();page='home';notice=''}}
+function home(){window.AthleteCatalog?.pauseGuided?.();page='home';notice='';window.AthleteTimer?.pause?.();render()}
+function leave(next){if(next!=='Workout'||(typeof tab==='string'&&tab!=='Workout')){if(page==='workout'){window.AthleteCatalog?.pauseGuided?.();window.AthleteTimer?.pause?.();}page='home';notice=''}}
 function edit(){page='workout';notice='';render()}
 function openSaved(){page=finished()?'saved':'home';render()}
 function finish(){
@@ -173,7 +172,7 @@ function resetDemo(){
   notice='Reset could not be saved. Your demo entries are still available.';
   page=original?.notes?.['session:completed']==='yes'?'saved':'home';render();return;
  }
- window.AthleteTimer?.clearDemoDay?.(date);if(typeof restStop==='function')restStop();if(typeof recoveryPage!=='undefined')recoveryPage='home';
+ window.AthleteCatalog?.resetSteps?.();window.AthleteTimer?.clearDemoDay?.(date);if(typeof restStop==='function')restStop();if(typeof recoveryPage!=='undefined')recoveryPage='home';
  try{sessionStorage.removeItem(STORE+':'+key)}catch(e){try{sessionStorage.setItem(STORE+':'+key,'null')}catch(_){}}
  checked=Array(PREP.length).fill(false);
  page='home';notice='';render();
