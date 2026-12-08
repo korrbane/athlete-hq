@@ -1,2 +1,6 @@
-ATHLETE HQ BETA 1.0
-Upload index.html, manifest.json, sw.js and both PNG icons to the root of a GitHub Pages repository. Enable Pages from Settings > Pages > Deploy from a branch > main / root. Open the published HTTPS URL in Safari on iPhone, Share > Add to Home Screen. No real training plan is assigned. Settings > Enter demo mode to test. Data is local to the browser; export JSON backups. CSV exports set and sprint records, not recovery notes. No cloud sync. Do not upload personal records to the public repository.
+ATHLETE HQ — Beta 1.93 source baseline
+Current documentation: AGENTS.md and KNOWLEDGE_INDEX.md.
+Mobile-first PWA hosted on GitHub Pages. Open https://korrbane.github.io/athlete-hq/index.html in Safari and use Share > Add to Home Screen if desired.
+Real and Demo Mode are separate. Cloud sync and local storage coexist. Export private backups; never upload athlete records to this repository.
+Independent emergency export: https://korrbane.github.io/athlete-hq/recovery.html
+Live deployment and authenticated recovery remain unverified. Historical snapshots and selective restore are pending. See BACKUP_RECOVERY.md.

@@ -17,3 +17,6 @@ The athlete prefers purposeful, appropriately challenging research-informed trai
 
 ## Structured programming policy
 Read `programming-policy.json` before individualized programming, alongside all mandatory handbooks. Maintain it when user-approved programming preferences change. It is public-safe project policy, not private athlete records or a runtime enforcement mechanism. Retrieve private real logs separately using authorized access.
+
+## Knowledge system navigation
+Read KNOWLEDGE_INDEX.md, CONTEXT_AUDIT.md, DATA_AND_LOGGING_CONTRACT.md and RELEASE_VERIFICATION.md as part of onboarding. Read PROGRAMMING_WORKFLOW.md for training work. Use the current main branch and inspect relevant source. Do not treat an old prototype or conversation summary as authoritative. For documentation-only changes, preserve runtime blobs and update the changelog; do not bump app version. Record user-approved requirements separately from proposals and implementation evidence.

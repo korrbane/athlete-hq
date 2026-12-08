@@ -13,3 +13,10 @@ Record date/release, request, decision, rationale, scope, verification and super
 - Documentation: user wants extremely detailed living handoff, including training philosophy, preferences, goals and exact development workflow. Maintain after every meaningful change. Public repo excludes private details.
 ## Future decisions
 Append new approved preferences and rejected approaches. Do not erase rationale when superseding. Clearly distinguish user approval from agent proposal. If user changes preference, record new decision and mark old one superseded.
+
+## Recovered decisions (2026-12-07)
+- Extra Training boundary: explicit user instruction to record extra reps, load and sets in ordinary planned exercise results; whole additional workouts once at Session Review. Existing session-level requirement clarified; source behavior needs regression verification.
+- Backup & Recovery: user accepted Settings integration, with existing storage/sync and standalone recovery preserved. Source implementation exists; live authenticated export unverified.
+- UI: mobile-first, compact consistent cards, theme-aware styling, minimal scrolling and clear touch controls reaffirmed.
+- Legacy spreadsheet workflow: retain Excel and Google Sheets compatibility where practical when maintaining spreadsheet artifacts; prioritize portable formulas, collaboration in Sheets and downloadable backups in Excel. Not a mandate to implement new spreadsheet features in the PWA.
+- Documentation: consolidate expanded knowledge on main; preserve runtime and real data. No new runtime feature approved by this task.

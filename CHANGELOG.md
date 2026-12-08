@@ -17,3 +17,5 @@ Reconstructed from prior development context; not exhaustive. All listed release
 - Documentation expansion: added feature acceptance criteria, decision register, open work/risk register, detailed programming framework and handoff protocol; AGENTS.md requires all. No runtime changes.
 
 - 1.93: Backup & Recovery settings, independent recovery link, service worker bypass for recovery navigation. Historical backups pending; browser verification pending.
+
+- 2026-12-07 knowledge consolidation (documentation only): integrate context audit into main, add knowledge index, logging/data contract, programming workflow and release verification guide; clarify Extra Training boundaries, backup status, private context and source precedence. Preserve Beta 1.93 runtime and database; no app release or browser verification claimed.

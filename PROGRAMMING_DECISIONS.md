@@ -20,3 +20,6 @@ The athlete prefers purposeful, appropriately challenging research-informed trai
 
 ## Professional athletic practice as research input
 Include documented professional and collegiate sprint and strength-conditioning methods as supplementary research, alongside peer-reviewed evidence and youth-appropriate guidelines. Evaluate source credibility, training purpose, applicability and limitations; distinguish documented practice from scientific evidence. Adapt principles to individual readiness, actual logs, training age and qualified supervision, never copy elite workloads or unsafe methods. Use relevant methods for acceleration, sprint mechanics, strength, power, periodization and recovery.
+
+## Decision trace and workload accounting
+Record whether a session was repeated, maintained, adapted or deferred and why; do not infer readiness from exceeding a target alone. Account for planned-movement extra sets in normal actuals and separate activities once in session review. Check other sport and school demands and any current clinician restrictions. Keep athlete-specific evidence and rationale private. Use PROGRAMMING_WORKFLOW.md for a reproducible review checklist; the policy does not automate decisions.

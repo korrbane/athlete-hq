@@ -1,5 +1,5 @@
 # Backup and recovery requirements
-Status: planned, not deployed. Existing local storage, cloud sync and JSON export remain unchanged.
+Status: Beta 1.93 settings and standalone read-only export implemented in source; live deployment and authenticated export unverified. Historical snapshots and selective restoration pending. Existing local storage, cloud sync and JSON export remain unchanged.
 ## Independent access
 Provide Settings > Backup & Recovery, a standalone recovery page independent of main app scripts and service worker, and documented private Supabase dashboard access. Downloadable JSON snapshots must be readable outside the app. Never publish athlete records in GitHub. Standalone recovery must authenticate the owner and enforce RLS; no privileged keys in browser.
 ## Implementation gates
@@ -11,3 +11,6 @@ If main app fails, sign in to the private Supabase dashboard at https://supabase
 recovery.html is committed: https://korrbane.github.io/athlete-hq/recovery.html . Uses independent nonpersistent sign-in and owner-filtered read-only queries; exports a separate emergency JSON format, not a main-app import file. No database writes. Deployment and authenticated browser export not verified. Historical snapshots and restore remain pending.
 
 Beta 1.93 integrates export and emergency recovery in Settings. Service worker bypasses recovery.html navigation. Existing restore remains replacement-only, under Advanced options; historical snapshots and selective restore pending. No storage changes. Browser verification pending.
+
+## Operational recovery checklist
+If the main app fails, avoid clearing browser storage. Check independent recovery page or authorized dashboard; export available cloud records and preserve any existing local backup separately. Cloud export may omit unsynchronized device data. Label snapshot source and date privately. Validate JSON readability and scope without editing records. Do not import an emergency export into the replacement-only main restore flow. Before future selective restore, test preview, ownership, duplicate handling, newer-record preservation, interruption and rollback with synthetic fixtures. Never claim a verified backup based solely on an export button.

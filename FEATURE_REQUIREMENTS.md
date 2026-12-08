@@ -16,3 +16,6 @@ Progress uses real actual results in real mode and fictional results in demo. Co
 Mobile-first, standalone installation, offline capability, app icon, version and update controls. Respect reduced motion, readable contrast, keyboard focus, accessible labels, adequate touch targets, safe-area padding. Avoid layout shifts on input. Check both light/dark and custom accent. Cache updates never clear persistent records. 
 ## Acceptance evidence
 A commit is not a test. For each feature record source changes, syntax checks, isolated fixture tests, browser/device tests, deployment status and remaining gaps. User feedback confirms only the tested interaction, not unrelated features.
+
+## Additional recovered acceptance criteria
+Extra Training: only session review offers whole additional activities. Additional work on a planned movement is recorded in that movement's actual results, including extra sets. Review totals must not double count either category. Backup & Recovery: preserve the accepted Settings entry and independent emergency page; do not imply historical snapshots or selective restoration exist. Theme-aware compact cards and clear touch controls are required across both modes. Verify proposed, implemented, tested and published states independently.

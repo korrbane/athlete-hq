@@ -9,3 +9,6 @@ Priority 3: proposed demo sync simplification and conflict UI showing actual val
 Priority 3: motion preference settings (Off/Subtle/Standard/Enhanced) proposed; not implemented.
 ## Issue template
 ID, observed behavior, expected behavior, affected version/mode/device, reproduction, evidence, suspected cause (label uncertainty), data risk, proposed fix, tests, status. Close only with evidence; preserve historical issue record.
+
+## Beta 1.93 and knowledge consolidation
+Backup & Recovery settings and independent emergency export exist in source; authenticated browser export, historical snapshots, selective restoration and isolated restore tests remain open. Extra Training placement is clarified by user instruction; audit duplicate counting and review layout. Documentation inconsistencies in README and backup status are corrected in this consolidation. Full transcript recovery, live deployment verification and comprehensive regression testing remain open. These gaps do not block public-safe documentation-only work.

@@ -91,7 +91,9 @@
       "Use purposeful variation and periodic comparable benchmarks",
       "Avoid automatic load or volume increases",
       "Coordinate with qualified coaches and other sport commitments"
-    ]
+    ],
+    "workloadAccounting": "Additional sets, repetitions and load for a planned exercise belong in its actual log; separate activities are recorded once at session review.",
+    "recoveryBoundaries": "Respect current clinician restrictions and coach guidance; estimated dates are not clearance; avoid calorie, weight or appearance targets."
   },
   "workflow": [
     "Read AGENTS.md and referenced handbooks",
@@ -121,7 +123,9 @@
     "DESIGN_AND_WORKFLOW.md",
     "ARCHITECTURE_AND_TESTING.md",
     "HANDOFF_PROTOCOL.md",
-    "BACKUP_RECOVERY.md"
+    "BACKUP_RECOVERY.md",
+    "PROGRAMMING_WORKFLOW.md",
+    "DATA_AND_LOGGING_CONTRACT.md"
   ],
   "limitations": [
     "This is a project policy, not a medical assessment or a completed literature review",
