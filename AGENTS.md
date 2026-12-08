@@ -26,3 +26,6 @@ Read KNOWLEDGE_GOVERNANCE.md and knowledge-manifest.json after the index. Mandat
 
 ## Universal initialization
 For every new Athlete HQ conversation or relevant handoff, read AGENT_INITIALIZATION.md immediately after AGENTS.md and follow its current task-specific gates. Refresh relevant knowledge and Real Mode evidence as required; maintain the protocol when requirements change.
+
+## Original conversation reference
+Read ORIGINAL_CHAT_REFERENCE.md during onboarding and relevant design/programming work. It preserves recovered historical requirements and rejected approaches; later approved decisions and current safety/data policy take precedence.
