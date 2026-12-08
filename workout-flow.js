@@ -45,7 +45,7 @@ function currentPage(){load();return page}
 function isWorkoutActive(){return currentPage()==='workout'}
 function card(){
  const k=kind(),done=finished(),logged=hasWork(getRec());
- const status=done?'<span class="guided-badge done">✓ Completed</span>':logged?'<span class="guided-badge logged">● In progress / logged</span>':'<span class="guided-badge planned">TODAY’S SESSION</span>';
+ const status=done?'<span class="guided-badge done">✓ Completed</span>':logged?'<span class="guided-badge logged">● In progress / logged</span>':'<span class="guided-badge planned">'+(date===today()?'TODAY’S SESSION':date>today()?'UPCOMING SESSION':'PAST SESSION')+'</span>';
  return (state.demo?(window.AthleteCatalog?.picker()||''):'')+'<section class="guided-day-card'+(done?' guided-day-completed':'')+'"><div class="guided-day-head">'+status+'<span class="guided-day-type">'+esc(k.type)+'</span></div>'+
  '<div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><p class="guided-card-focus">'+esc(k.focus)+'</p>'+
  '<div class="guided-day-actions">'+
