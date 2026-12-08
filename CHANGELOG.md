@@ -13,3 +13,5 @@ Reconstructed from prior development context; not exhaustive. All listed release
 - 1.80–1.81: real exercise photos and shared exercise library.
 - 1.70–1.79: guided workout flow, extra training, set logging, null guards and guide navigation improvements.
 - Documentation: DATA_PROTECTION.md added; AGENTS.md and PROJECT_CONTEXT.md establish durable handoff. No app version bump for documentation-only changes.
+
+- Documentation expansion: added feature acceptance criteria, decision register, open work/risk register, detailed programming framework and handoff protocol; AGENTS.md requires all. No runtime changes.
