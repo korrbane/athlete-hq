@@ -23,3 +23,5 @@ Reconstructed from prior development context; not exhaustive. All listed release
 - Knowledge schema 2: eight operational manuals and structured manifest, expanded policy and cross-references. Documentation only; no runtime or database changes.
 
 - Added Universal Agent Initialization Protocol, linked from AGENTS.md, index and manifest. Documentation only; no runtime or database changes.
+
+- Original conversation recovery: added ORIGINAL_CHAT_REFERENCE.md and integrated it into mandatory onboarding and manifest; recovered detailed UI, timer, sync, demo, progress, programming and rejected-feature requirements. Documentation only.
