@@ -17,3 +17,6 @@ Start with KNOWLEDGE_INDEX.md after AGENTS.md. Use CONTEXT_AUDIT.md as dated evi
 
 ## Governance
 KNOWLEDGE_GOVERNANCE.md defines authority, task paths and transaction fields. Maintain knowledge-manifest.json and preserve superseded decisions.
+
+## Universal entry point
+AGENT_INITIALIZATION.md is the canonical initialization workflow; follow it after AGENTS.md and maintain it with changes to mandatory requirements.

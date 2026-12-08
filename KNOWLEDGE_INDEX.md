@@ -18,3 +18,6 @@ For each meaningful change record request, approval status, scope, source paths,
 
 ## Operational manuals
 ATHLETIC_DEVELOPMENT.md — training domains; RESEARCH_METHOD.md — evidence appraisal; PERFORMANCE_ANALYSIS.md — private log analysis; SYSTEM_REFERENCE.md — source anchors; UX_ACCEPTANCE.md — component criteria; DATA_SAFETY_RUNBOOK.md — incident and migration gates; QA_MATRIX.md — synthetic test scenarios; KNOWLEDGE_GOVERNANCE.md — authority and task paths; knowledge-manifest.json — structured index.
+
+## Universal entry point
+After AGENTS.md, read AGENT_INITIALIZATION.md for current initialization, access verification, task paths and living maintenance. It contains the reusable short prompt.

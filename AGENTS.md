@@ -23,3 +23,6 @@ Read KNOWLEDGE_INDEX.md, CONTEXT_AUDIT.md, DATA_AND_LOGGING_CONTRACT.md and RELE
 
 ## Knowledge schema 2
 Read KNOWLEDGE_GOVERNANCE.md and knowledge-manifest.json after the index. Mandatory programming companions: ATHLETIC_DEVELOPMENT.md, RESEARCH_METHOD.md, PERFORMANCE_ANALYSIS.md. For app changes read SYSTEM_REFERENCE.md, UX_ACCEPTANCE.md, QA_MATRIX.md; for storage read DATA_SAFETY_RUNBOOK.md. Existing mandatory reading remains in force.
+
+## Universal initialization
+For every new Athlete HQ conversation or relevant handoff, read AGENT_INITIALIZATION.md immediately after AGENTS.md and follow its current task-specific gates. Refresh relevant knowledge and Real Mode evidence as required; maintain the protocol when requirements change.

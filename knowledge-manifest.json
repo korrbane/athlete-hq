@@ -9,7 +9,8 @@
     "design": "DESIGN_AND_WORKFLOW.md",
     "programming": "programming-policy.json",
     "history": "DECISION_REGISTER.md",
-    "governance": "KNOWLEDGE_GOVERNANCE.md"
+    "governance": "KNOWLEDGE_GOVERNANCE.md",
+    "initialization": "AGENT_INITIALIZATION.md"
   },
   "documents": [
     {
@@ -127,6 +128,10 @@
     {
       "id": "programming-policy",
       "path": "programming-policy.json"
+    },
+    {
+      "id": "agent-initialization",
+      "path": "AGENT_INITIALIZATION.md"
     }
   ],
   "verification": {
@@ -134,5 +139,16 @@
     "browser": "unverified",
     "historicalRestore": "pending"
   },
-  "qaReference": "QA_MATRIX.md"
+  "qaReference": "QA_MATRIX.md",
+  "initialization": {
+    "protocol": "AGENT_INITIALIZATION.md",
+    "version": "1.0",
+    "entryOrder": [
+      "AGENTS.md",
+      "AGENT_INITIALIZATION.md",
+      "KNOWLEDGE_INDEX.md",
+      "knowledge-manifest.json",
+      "KNOWLEDGE_GOVERNANCE.md"
+    ]
+  }
 }

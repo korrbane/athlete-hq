@@ -21,3 +21,5 @@ Reconstructed from prior development context; not exhaustive. All listed release
 - 2026-12-07 knowledge consolidation (documentation only): integrate context audit into main, add knowledge index, logging/data contract, programming workflow and release verification guide; clarify Extra Training boundaries, backup status, private context and source precedence. Preserve Beta 1.93 runtime and database; no app release or browser verification claimed.
 
 - Knowledge schema 2: eight operational manuals and structured manifest, expanded policy and cross-references. Documentation only; no runtime or database changes.
+
+- Added Universal Agent Initialization Protocol, linked from AGENTS.md, index and manifest. Documentation only; no runtime or database changes.

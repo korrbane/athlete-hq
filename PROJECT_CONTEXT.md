@@ -16,3 +16,6 @@ Source Beta 1.93; live deployment unverified. The knowledge system is indexed in
 
 ## Knowledge schema 2
 Expanded operational manuals indexed in knowledge-manifest.json. Beta 1.93 runtime unchanged; source questions in OPEN_WORK.md.
+
+## Universal initialization
+AGENT_INITIALIZATION.md provides the permanent cross-conversation entry point and reusable short prompt. No runtime changes.
