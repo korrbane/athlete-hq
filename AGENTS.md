@@ -14,3 +14,6 @@ Before proposing, creating, revising or publishing any individualized workout or
 
 ## Training stimulus preference
 The athlete prefers purposeful, appropriately challenging research-informed training rather than generic consistently easy sessions. Match stimulus to the session goal, training experience, readiness, age-appropriate supervision, technique and recovery. Use actual logged feedback and comparable sessions to calibrate difficulty over time. Preserve intentionally easy technique, recovery, warm-up and aerobic sessions when appropriate. Do not equate exhaustion, soreness, failure, maximal loads or excessive volume with effectiveness; do not automatically escalate from one easy session. Prioritize sustainable athletic adaptation and qualified coaching guidance. Explain the intended stimulus and why the session intensity fits its purpose.
+
+## Structured programming policy
+Read `programming-policy.json` before individualized programming, alongside all mandatory handbooks. Maintain it when user-approved programming preferences change. It is public-safe project policy, not private athlete records or a runtime enforcement mechanism. Retrieve private real logs separately using authorized access.
