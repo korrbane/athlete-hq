@@ -19,3 +19,6 @@ Expanded operational manuals indexed in knowledge-manifest.json. Beta 1.93 runti
 
 ## Universal initialization
 AGENT_INITIALIZATION.md provides the permanent cross-conversation entry point and reusable short prompt. No runtime changes.
+
+## Original conversation reference
+ORIGINAL_CHAT_REFERENCE.md captures historical requirements from the supplied original conversation. Consult it alongside current design, decisions and source; no runtime change from this recovery.
