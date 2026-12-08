@@ -12,3 +12,6 @@ User likes trying changes in Demo Mode first, then explicitly approving promotio
 
 ## Detailed interaction acceptance
 Keep cards compact and consistent across light/dark and custom accents; minimize scrolling without sacrificing legibility or touch targets. For each action identify whether it is navigation or a local state change. Navigation may reset scroll; local overview, set editing, notes and timer actions must preserve context. Verify focus, keyboard visibility and bottom navigation on a narrow phone. Do not introduce a second Extra Training entry point inside guided exercise cards. Additional repetitions, weight and sets of the current planned movement belong in normal results; distinct extra activities are recorded once at review. A review edit must not duplicate a result or lose existing notes. User-approved backup integration belongs under Settings; emergency export remains independently reachable.
+
+## Component criteria
+UX_ACCEPTANCE.md supplements this handbook; verify actual CSS and narrow-screen behavior.

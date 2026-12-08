@@ -20,3 +20,6 @@ Read `programming-policy.json` before individualized programming, alongside all 
 
 ## Knowledge system navigation
 Read KNOWLEDGE_INDEX.md, CONTEXT_AUDIT.md, DATA_AND_LOGGING_CONTRACT.md and RELEASE_VERIFICATION.md as part of onboarding. Read PROGRAMMING_WORKFLOW.md for training work. Use the current main branch and inspect relevant source. Do not treat an old prototype or conversation summary as authoritative. For documentation-only changes, preserve runtime blobs and update the changelog; do not bump app version. Record user-approved requirements separately from proposals and implementation evidence.
+
+## Knowledge schema 2
+Read KNOWLEDGE_GOVERNANCE.md and knowledge-manifest.json after the index. Mandatory programming companions: ATHLETIC_DEVELOPMENT.md, RESEARCH_METHOD.md, PERFORMANCE_ANALYSIS.md. For app changes read SYSTEM_REFERENCE.md, UX_ACCEPTANCE.md, QA_MATRIX.md; for storage read DATA_SAFETY_RUNBOOK.md. Existing mandatory reading remains in force.

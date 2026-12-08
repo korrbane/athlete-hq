@@ -23,3 +23,6 @@ Include documented professional and collegiate sprint and strength-conditioning 
 
 ## Decision trace and workload accounting
 Record whether a session was repeated, maintained, adapted or deferred and why; do not infer readiness from exceeding a target alone. Account for planned-movement extra sets in normal actuals and separate activities once in session review. Check other sport and school demands and any current clinician restrictions. Keep athlete-specific evidence and rationale private. Use PROGRAMMING_WORKFLOW.md for a reproducible review checklist; the policy does not automate decisions.
+
+## Decision quality
+Use PERFORMANCE_ANALYSIS.md for comparable observations, uncertainty, alternative explanations, technique and readiness. RESEARCH_METHOD.md requires original-source verification and distinguishes elite practice from evidence.

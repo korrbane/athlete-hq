@@ -25,3 +25,6 @@ Include documented professional and collegiate sprint and strength-conditioning 
 
 ## Session review and legacy planning boundaries
 Use the ordinary exercise log for additional work on a planned movement and session review for distinct additional activities. Consider both when assessing workload; never double count. Preserve manual actuals and avoid automatic progression. A clinician's restrictions and qualified coach guidance take precedence over estimated dates or historical plans. Do not use calorie, weight or appearance targets as training goals. Recovery discussions may consider sleep, energy, hydration, meals, school workload and relevant symptoms without diagnosing or prescribing restrictive behaviors. See PROGRAMMING_WORKFLOW.md for the operational checklist.
+
+## Domain and evidence extensions
+ATHLETIC_DEVELOPMENT.md explains domain relationships and sport integration. RESEARCH_METHOD.md governs evidence appraisal; PERFORMANCE_ANALYSIS.md governs individualization. These do not authorize a personal plan without current private data and appropriate supervision.

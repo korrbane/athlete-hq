@@ -15,3 +15,6 @@ Data protection takes priority. Current user-approved decisions define intended 
 Building: implementation and UI. Training & Performance: individualized programming after private log review. Recovery & Nutrition: recovery and fueling support. Master Reference: cross-chat continuity. Original chat: historical reference. This is an organizational convention, not a guarantee of full transcript access.
 ## Updating knowledge
 For each meaningful change record request, approval status, scope, source paths, data impact, tests, unresolved risks and next step. Keep private context in authorized private sources. Documentation-only work does not bump runtime version.
+
+## Operational manuals
+ATHLETIC_DEVELOPMENT.md — training domains; RESEARCH_METHOD.md — evidence appraisal; PERFORMANCE_ANALYSIS.md — private log analysis; SYSTEM_REFERENCE.md — source anchors; UX_ACCEPTANCE.md — component criteria; DATA_SAFETY_RUNBOOK.md — incident and migration gates; QA_MATRIX.md — synthetic test scenarios; KNOWLEDGE_GOVERNANCE.md — authority and task paths; knowledge-manifest.json — structured index.

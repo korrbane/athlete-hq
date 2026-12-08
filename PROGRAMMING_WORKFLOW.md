@@ -12,3 +12,6 @@ This supplements programming-policy.json; it does not prescribe an individual wo
 Session date and purpose; evidence freshness; comparable actuals; qualitative feedback; extra work counted once; readiness and restrictions; research links; decision (repeat/maintain/adapt/defer); rationale; uncertainties; next review criteria. Never commit filled templates containing personal data.
 ## Recovery
 Support regular meals, hydration, sleep and appropriate rest; avoid calorie/weight/appearance targets or compensatory exercise. Refer medical and return-to-sport decisions to qualified professionals. No background monitoring implied.
+
+## Extended workflow
+Follow PERFORMANCE_ANALYSIS.md retrieval and normalization gates, RESEARCH_METHOD.md appraisal and ATHLETIC_DEVELOPMENT.md domain selection. Disclose missing data and defer unsupported individualized decisions.

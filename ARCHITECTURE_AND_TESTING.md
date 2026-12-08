@@ -27,3 +27,6 @@ No live browser regression verification by prior agent. Guided unit-aware loggin
 
 ## Source inspection baseline and cross-surface tests
 Beta 1.93 source contains logUnit/needsWeight/logged in workout-catalog.js, guided lifecycle in workout-flow.js, mergeFields/retrieve/upload/resolve in cloud-sync.js, separate profile sync, and standalone recovery.html. Function presence is not behavioral verification. Before changing any shared logging helper, enumerate callers in index, catalog, flow, history, insights and export. Test old records and blank/zero values with fictional fixtures. For extra work test planned extra sets versus separate session-level activities and check totals after reload. Compare runtime file blob SHAs before and after documentation-only transactions. See RELEASE_VERIFICATION.md for the evidence matrix.
+
+## Expanded source and QA
+SYSTEM_REFERENCE.md records observed anchors; QA_MATRIX.md defines 22 synthetic scenarios, not completed tests. Investigate cloud retrieval limit and offline library precache gap.
