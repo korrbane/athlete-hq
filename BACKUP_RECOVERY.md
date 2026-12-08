@@ -9,3 +9,5 @@ If main app fails, sign in to the private Supabase dashboard at https://supabase
 
 ## Standalone export implementation
 recovery.html is committed: https://korrbane.github.io/athlete-hq/recovery.html . Uses independent nonpersistent sign-in and owner-filtered read-only queries; exports a separate emergency JSON format, not a main-app import file. No database writes. Deployment and authenticated browser export not verified. Historical snapshots and restore remain pending.
+
+Beta 1.93 integrates export and emergency recovery in Settings. Service worker bypasses recovery.html navigation. Existing restore remains replacement-only, under Advanced options; historical snapshots and selective restore pending. No storage changes. Browser verification pending.
