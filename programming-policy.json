@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "purpose": "Individualized evidence-informed athletic development",
   "goals": {
     "primary": [
@@ -32,7 +32,8 @@
       "Research relevant methods rather than copy elite workloads",
       "Record source links and rationale when research is actually conducted",
       "Avoid unsupported claims of optimality"
-    ]
+    ],
+    "procedureRef": "RESEARCH_METHOD.md"
   },
   "intensity": {
     "preference": "Purposeful appropriately challenging sessions, not consistently underchallenging generic routines",
@@ -65,7 +66,11 @@
       "extra training",
       "completion",
       "available sleep and recovery",
-      "comparable past sessions"
+      "comparable past sessions",
+      "difficulty feedback",
+      "technique feedback",
+      "timing method and conditions when available",
+      "sync completeness"
     ],
     "rules": [
       "Read-only athlete-scoped retrieval",
@@ -76,7 +81,8 @@
       "Do not infer per-side counts without evidence",
       "Disclose access failures and obtain essential missing context",
       "Never publish personal logs in repository"
-    ]
+    ],
+    "procedureRef": "PERFORMANCE_ANALYSIS.md"
   },
   "programming": {
     "strength": "Controlled resistance and technique appropriate to experience and supervision",
@@ -93,7 +99,8 @@
       "Coordinate with qualified coaches and other sport commitments"
     ],
     "workloadAccounting": "Additional sets, repetitions and load for a planned exercise belong in its actual log; separate activities are recorded once at session review.",
-    "recoveryBoundaries": "Respect current clinician restrictions and coach guidance; estimated dates are not clearance; avoid calorie, weight or appearance targets."
+    "recoveryBoundaries": "Respect current clinician restrictions and coach guidance; estimated dates are not clearance; avoid calorie, weight or appearance targets.",
+    "domainReference": "ATHLETIC_DEVELOPMENT.md"
   },
   "workflow": [
     "Read AGENTS.md and referenced handbooks",
@@ -125,7 +132,10 @@
     "HANDOFF_PROTOCOL.md",
     "BACKUP_RECOVERY.md",
     "PROGRAMMING_WORKFLOW.md",
-    "DATA_AND_LOGGING_CONTRACT.md"
+    "DATA_AND_LOGGING_CONTRACT.md",
+    "ATHLETIC_DEVELOPMENT.md",
+    "RESEARCH_METHOD.md",
+    "PERFORMANCE_ANALYSIS.md"
   ],
   "limitations": [
     "This is a project policy, not a medical assessment or a completed literature review",

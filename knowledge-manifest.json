@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "sourceBaseline": "b2667c42a76c7e37c648ff281453df1d2f96164e",
+  "applicationVersion": "1.93",
+  "authority": {
+    "workflow": "AGENTS.md",
+    "integrity": "DATA_PROTECTION.md",
+    "requirements": "FEATURE_REQUIREMENTS.md",
+    "design": "DESIGN_AND_WORKFLOW.md",
+    "programming": "programming-policy.json",
+    "history": "DECISION_REGISTER.md",
+    "governance": "KNOWLEDGE_GOVERNANCE.md"
+  },
+  "documents": [
+    {
+      "id": "agents",
+      "path": "AGENTS.md"
+    },
+    {
+      "id": "architecture-and-testing",
+      "path": "ARCHITECTURE_AND_TESTING.md"
+    },
+    {
+      "id": "athletic-development",
+      "path": "ATHLETIC_DEVELOPMENT.md"
+    },
+    {
+      "id": "backup-recovery",
+      "path": "BACKUP_RECOVERY.md"
+    },
+    {
+      "id": "changelog",
+      "path": "CHANGELOG.md"
+    },
+    {
+      "id": "context-audit",
+      "path": "CONTEXT_AUDIT.md"
+    },
+    {
+      "id": "data-and-logging-contract",
+      "path": "DATA_AND_LOGGING_CONTRACT.md"
+    },
+    {
+      "id": "data-protection",
+      "path": "DATA_PROTECTION.md"
+    },
+    {
+      "id": "data-safety-runbook",
+      "path": "DATA_SAFETY_RUNBOOK.md"
+    },
+    {
+      "id": "decision-register",
+      "path": "DECISION_REGISTER.md"
+    },
+    {
+      "id": "design-and-workflow",
+      "path": "DESIGN_AND_WORKFLOW.md"
+    },
+    {
+      "id": "feature-requirements",
+      "path": "FEATURE_REQUIREMENTS.md"
+    },
+    {
+      "id": "handoff-protocol",
+      "path": "HANDOFF_PROTOCOL.md"
+    },
+    {
+      "id": "knowledge-governance",
+      "path": "KNOWLEDGE_GOVERNANCE.md"
+    },
+    {
+      "id": "knowledge-index",
+      "path": "KNOWLEDGE_INDEX.md"
+    },
+    {
+      "id": "open-work",
+      "path": "OPEN_WORK.md"
+    },
+    {
+      "id": "performance-analysis",
+      "path": "PERFORMANCE_ANALYSIS.md"
+    },
+    {
+      "id": "programming-decisions",
+      "path": "PROGRAMMING_DECISIONS.md"
+    },
+    {
+      "id": "programming-workflow",
+      "path": "PROGRAMMING_WORKFLOW.md"
+    },
+    {
+      "id": "project-context",
+      "path": "PROJECT_CONTEXT.md"
+    },
+    {
+      "id": "qa-matrix",
+      "path": "QA_MATRIX.md"
+    },
+    {
+      "id": "readme",
+      "path": "README.txt"
+    },
+    {
+      "id": "release-verification",
+      "path": "RELEASE_VERIFICATION.md"
+    },
+    {
+      "id": "research-method",
+      "path": "RESEARCH_METHOD.md"
+    },
+    {
+      "id": "system-reference",
+      "path": "SYSTEM_REFERENCE.md"
+    },
+    {
+      "id": "training-programming",
+      "path": "TRAINING_PROGRAMMING.md"
+    },
+    {
+      "id": "ux-acceptance",
+      "path": "UX_ACCEPTANCE.md"
+    },
+    {
+      "id": "knowledge-manifest",
+      "path": "knowledge-manifest.json"
+    },
+    {
+      "id": "programming-policy",
+      "path": "programming-policy.json"
+    }
+  ],
+  "verification": {
+    "source": "targeted inspection",
+    "browser": "unverified",
+    "historicalRestore": "pending"
+  },
+  "qaReference": "QA_MATRIX.md"
+}

@@ -8,3 +8,6 @@ Recovered conversation excerpts corroborate existing data protection, mandatory 
 
 ## Consolidation follow-up
 Additional targeted conversation retrieval corroborated session-level Extra Training, accepted backup settings, compact theme-aware UI and legacy spreadsheet compatibility. These public-safe decisions are now in the relevant handbooks. Private athlete records and medical context were excluded. Full transcript coverage remains unverified. The original audit is preserved as dated evidence; its stale-status findings were addressed in the documentation, not by changing runtime.
+
+## Second-generation audit
+Targeted source inspection and root handbook retrieval in preceding conversation; full transcript and exhaustive source review not established. Catalog presence validation, cloud retrieval limit and service-worker initial asset coverage identified. No private payloads queried or runtime tests claimed.
