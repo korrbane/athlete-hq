@@ -15,3 +15,5 @@ Reconstructed from prior development context; not exhaustive. All listed release
 - Documentation: DATA_PROTECTION.md added; AGENTS.md and PROJECT_CONTEXT.md establish durable handoff. No app version bump for documentation-only changes.
 
 - Documentation expansion: added feature acceptance criteria, decision register, open work/risk register, detailed programming framework and handoff protocol; AGENTS.md requires all. No runtime changes.
+
+- 1.93: Backup & Recovery settings, independent recovery link, service worker bypass for recovery navigation. Historical backups pending; browser verification pending.
