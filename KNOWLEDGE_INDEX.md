@@ -21,3 +21,6 @@ ATHLETIC_DEVELOPMENT.md — training domains; RESEARCH_METHOD.md — evidence ap
 
 ## Universal entry point
 After AGENTS.md, read AGENT_INITIALIZATION.md for current initialization, access verification, task paths and living maintenance. It contains the reusable short prompt.
+
+## Original conversation recovery
+ORIGINAL_CHAT_REFERENCE.md — detailed public-safe requirements recovered from the supplied original conversation export; mandatory onboarding companion. Historical requests are not implementation evidence.
