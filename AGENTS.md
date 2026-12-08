@@ -3,3 +3,5 @@ Read PROJECT_CONTEXT.md, DATA_PROTECTION.md and CHANGELOG.md before modifying th
 
 ## Detailed handoff
 Also read DESIGN_AND_WORKFLOW.md and ARCHITECTURE_AND_TESTING.md before implementation. Treat them as living requirements. Record new preferences, rejected approaches, rationale, open issues and verification evidence in the relevant handbook whenever meaningful changes occur. Preserve earlier decisions unless explicitly superseded. Private athlete-specific context must be obtained through authorized private sources, not public documentation. Do not assume full historical chat access. When handoff and source disagree, investigate and disclose rather than silently overwrite either.
+
+Read TRAINING_PROGRAMMING.md before creating or modifying training plans. Maintain it as programming preferences evolve; keep individual athlete details in private authorized context.
