@@ -11,3 +11,6 @@ Additional targeted conversation retrieval corroborated session-level Extra Trai
 
 ## Second-generation audit
 Targeted source inspection and root handbook retrieval in preceding conversation; full transcript and exhaustive source review not established. Catalog presence validation, cloud retrieval limit and service-worker initial asset coverage identified. No private payloads queried or runtime tests claimed.
+
+## Original export recovery (2026-12-08)
+User supplied account export; original Athlete HQ active path (752 entries) located and user-text requirements extracted into ORIGINAL_CHAT_REFERENCE.md. This supersedes earlier lack of access to original conversation text for this audit, not a claim of exhaustive review of assistant outputs, images or artifacts. No unrelated conversations or private athlete details published. No runtime/database changes.
