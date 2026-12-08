@@ -1,5 +1,5 @@
 # Athlete HQ — Universal Agent Initialization Protocol
-Protocol version: 1.0 | Established 2026-12-07 | Applies to all Athlete HQ conversations.
+Protocol version: 1.1 | Updated 2026-12-08 | Applies to all Athlete HQ conversations.
 Canonical location: https://github.com/korrbane/athlete-hq/blob/main/AGENT_INITIALIZATION.md
 This is an agent workflow, not an application feature, permission grant, or background automation. Follow current platform safety and authorization requirements. DATA_PROTECTION.md overrides project feature urgency. This protocol supplements AGENTS.md and never waives its mandatory reading.
 ## 1. Trigger and scope
@@ -7,7 +7,7 @@ Initialize on first substantive Athlete HQ task in a new conversation, when expl
 ## 2. Retrieve current authoritative knowledge
 1. Verify the repository identity korrbane/athlete-hq and resolve current main head. Read AGENTS.md first, then this protocol, KNOWLEDGE_INDEX.md, knowledge-manifest.json and KNOWLEDGE_GOVERNANCE.md. Pin the reading baseline to a commit where practical.
 2. Read every file required by AGENTS.md and the current manifest/task paths, in full; follow newly added mandatory references. Do not substitute a cached summary for the source. If a result is truncated, retrieve remaining sections in bounded batches. For comprehensive audits read every permanent knowledge file.
-3. Core context: PROJECT_CONTEXT.md, DATA_PROTECTION.md, DECISION_REGISTER.md, FEATURE_REQUIREMENTS.md, DESIGN_AND_WORKFLOW.md, ARCHITECTURE_AND_TESTING.md, CHANGELOG.md, OPEN_WORK.md, HANDOFF_PROTOCOL.md, CONTEXT_AUDIT.md, DATA_AND_LOGGING_CONTRACT.md, RELEASE_VERIFICATION.md. Read all other mandatory references in the current AGENTS.md.
+3. Core context: PROJECT_CONTEXT.md, DATA_PROTECTION.md, DECISION_REGISTER.md, FEATURE_REQUIREMENTS.md, DESIGN_AND_WORKFLOW.md, ARCHITECTURE_AND_TESTING.md, CHANGELOG.md, OPEN_WORK.md, HANDOFF_PROTOCOL.md, CONTEXT_AUDIT.md, DATA_AND_LOGGING_CONTRACT.md, RELEASE_VERIFICATION.md. Read ORIGINAL_CHAT_REFERENCE.md for recovered original conversation requirements and all other mandatory references in the current AGENTS.md.
 4. Programming: TRAINING_PROGRAMMING.md, PROGRAMMING_DECISIONS.md, programming-policy.json, PROGRAMMING_WORKFLOW.md, ATHLETIC_DEVELOPMENT.md, RESEARCH_METHOD.md, PERFORMANCE_ANALYSIS.md. Application: SYSTEM_REFERENCE.md, UX_ACCEPTANCE.md, QA_MATRIX.md. Storage: BACKUP_RECOVERY.md, DATA_SAFETY_RUNBOOK.md and relevant architecture/logging references. Mixed tasks take the union of paths. These names are a baseline, not a ceiling; the current index and manifest govern additions.
 5. Inspect current relevant source and recent commits for implementation work; distinguish source version from live deployment. For a documentation task inspect relevant claims and preserve existing information. Record unread files and why. If main cannot be retrieved, label cached knowledge stale and do not claim initialization complete.
 ## 3. Recover relevant prior context
