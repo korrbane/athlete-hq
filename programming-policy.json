@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Individualized evidence-informed athletic development",
+  "goals": {
+    "primary": [
+      "100m and 200m development",
+      "acceleration",
+      "maximum velocity mechanics",
+      "explosive power",
+      "strength",
+      "coordination",
+      "core stability"
+    ],
+    "supporting": [
+      "appropriate conditioning",
+      "recovery",
+      "consistent technique",
+      "long-term athletic development"
+    ]
+  },
+  "research": {
+    "priority": [
+      "Peer-reviewed systematic reviews and relevant primary studies",
+      "Age-appropriate professional guidelines including NSCA, ACSM and pediatric sports medicine",
+      "Established sprint and strength coaching principles",
+      "Documented professional and collegiate athlete practices",
+      "Individual longitudinal training feedback"
+    ],
+    "rules": [
+      "Evaluate study population, intervention, outcomes, limitations and applicability",
+      "Distinguish scientific evidence from coaching experience and athlete anecdotes",
+      "Research relevant methods rather than copy elite workloads",
+      "Record source links and rationale when research is actually conducted",
+      "Avoid unsupported claims of optimality"
+    ]
+  },
+  "intensity": {
+    "preference": "Purposeful appropriately challenging sessions, not consistently underchallenging generic routines",
+    "rules": [
+      "Match intensity to session purpose and readiness",
+      "Preserve intentional easy recovery, warm-up and technique sessions",
+      "Do not equate exhaustion or soreness with adaptation",
+      "Avoid mandatory failure, maximal testing and excessive workload",
+      "Use age-appropriate supervision and gradual progression",
+      "Do not escalate solely from one easy session"
+    ]
+  },
+  "mandatoryDataReview": {
+    "before": [
+      "new workout",
+      "weekly plan",
+      "plan revision",
+      "progression decision"
+    ],
+    "source": "Authorized private Real Mode records",
+    "fields": [
+      "dates",
+      "actual sets",
+      "repetitions",
+      "loads",
+      "units",
+      "durations",
+      "sprint results",
+      "exercise notes",
+      "extra training",
+      "completion",
+      "available sleep and recovery",
+      "comparable past sessions"
+    ],
+    "rules": [
+      "Read-only athlete-scoped retrieval",
+      "Exclude demo records",
+      "Check freshness and synchronization",
+      "Distinguish missing values from zero",
+      "Do not assume planned equals actual",
+      "Do not infer per-side counts without evidence",
+      "Disclose access failures and obtain essential missing context",
+      "Never publish personal logs in repository"
+    ]
+  },
+  "programming": {
+    "strength": "Controlled resistance and technique appropriate to experience and supervision",
+    "speed": "Movement quality and appropriate recovery between efforts",
+    "power": "Quality explosive movement without excessive fatigue",
+    "core": "Purposeful stability and strength exercise selection",
+    "conditioning": "Match aerobic or other conditioning purpose to overall training",
+    "recovery": "Intentionally easy or rest when appropriate",
+    "progression": [
+      "Compare like-for-like sessions",
+      "Consider feedback, technique and recovery together",
+      "Use purposeful variation and periodic comparable benchmarks",
+      "Avoid automatic load or volume increases",
+      "Coordinate with qualified coaches and other sport commitments"
+    ]
+  },
+  "workflow": [
+    "Read AGENTS.md and referenced handbooks",
+    "Retrieve relevant authorized real logs",
+    "Review readiness and session purpose",
+    "Research relevant evidence and documented athletic practice",
+    "Choose appropriate session stimulus and exercise selection",
+    "Explain rationale and uncertainty",
+    "Publish plan without rewriting historical actuals",
+    "Check logging units, guides and navigation",
+    "Document decisions and verification gaps"
+  ],
+  "dataProtection": [
+    "Separate demo and real data",
+    "Never automatically delete, overwrite or fabricate actuals",
+    "Keep private records out of public repository",
+    "Verify backup and isolated restoration before storage changes",
+    "Preserve historical records and newer edits",
+    "Do not claim unattended monitoring or verified backups without evidence"
+  ],
+  "references": [
+    "AGENTS.md",
+    "TRAINING_PROGRAMMING.md",
+    "PROGRAMMING_DECISIONS.md",
+    "DATA_PROTECTION.md",
+    "FEATURE_REQUIREMENTS.md",
+    "DESIGN_AND_WORKFLOW.md",
+    "ARCHITECTURE_AND_TESTING.md",
+    "HANDOFF_PROTOCOL.md",
+    "BACKUP_RECOVERY.md"
+  ],
+  "limitations": [
+    "This is a project policy, not a medical assessment or a completed literature review",
+    "Agents require authorized database access",
+    "No automatic background monitoring is implied",
+    "Policy file contains no private workout records"
+  ]
+}
