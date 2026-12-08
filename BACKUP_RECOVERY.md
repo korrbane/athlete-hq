@@ -1,0 +1,8 @@
+# Backup and recovery requirements
+Status: planned, not deployed. Existing local storage, cloud sync and JSON export remain unchanged.
+## Independent access
+Provide Settings > Backup & Recovery, a standalone recovery page independent of main app scripts and service worker, and documented private Supabase dashboard access. Downloadable JSON snapshots must be readable outside the app. Never publish athlete records in GitHub. Standalone recovery must authenticate the owner and enforce RLS; no privileged keys in browser.
+## Implementation gates
+Before live storage changes, obtain verified recoverable backup and test on isolated fixtures. Add append-only historical snapshots of synchronized changes, preserve pre-edit/deletion versions, verify ownership, integrity, retention and storage limits. Avoid silent failures and distinguish local-only from cloud-backed records. Do not claim protection for unsynchronized data. Restore preview must show exact differences and preserve newer/unrelated records; require explicit confirmation and pre-restore backup. Test restore on isolated copies before enabling writes. Recovery page should initially be read-only/export-only. Verify access when main app is unavailable. Document actual tests and limitations.
+## Existing emergency access
+If main app fails, sign in to the private Supabase dashboard at https://supabase.com/dashboard/project/yfeckiftqlrwicdpktjn and use Table Editor to inspect/export athlete_entries and athlete_profiles if authorized. Do not edit/delete rows during recovery. Previously downloaded athlete-hq-backup.json files can be opened independently in a text editor. Cloud sync is not historical backup; unsynced device records may not be present.
