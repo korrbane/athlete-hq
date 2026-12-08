@@ -1,0 +1,15 @@
+# Athlete HQ changelog
+Reconstructed from prior development context; not exhaustive. All listed releases were source commits; live browser verification was not completed by the agent.
+- 1.92: planner emoji fit, date-aware session labels, automatic completion/modified status and skip action; remove status dropdown.
+- 1.91: exercise-specific guided logging, bodyweight reps, duration and passes; plan/history/count changes. Analytics and extra training consistency pending.
+- 1.90: approved demo motion and controls promoted to real mode.
+- 1.89: navigation scroll fix.
+- 1.88: remove set alignment, compact status and bottom navigation.
+- 1.87: independent overview, add/remove set controls.
+- 1.85–1.86: demo motion preview and enhanced transitions.
+- 1.84: removed temporary real-mode test reset.
+- 1.83: checklist back navigation; temporary reset subsequently removed.
+- 1.82: dated guided workouts enabled in real mode.
+- 1.80–1.81: real exercise photos and shared exercise library.
+- 1.70–1.79: guided workout flow, extra training, set logging, null guards and guide navigation improvements.
+- Documentation: DATA_PROTECTION.md added; AGENTS.md and PROJECT_CONTEXT.md establish durable handoff. No app version bump for documentation-only changes.
