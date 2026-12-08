@@ -16,3 +16,6 @@ Blank is unknown; zero is explicit only where meaningful. Planned values never s
 Plan card, actual inputs, validation, set count, completion, previous performance, review, history, progress, CSV/JSON export, cloud merge and restore must agree. Existing name heuristics are incomplete; explicit metadata is a proposal, not implemented. Test old fixtures, decimals, blanks, skipped and partial sessions, extra sets and reload. No live destructive testing.
 ## Sync
 Inspect mergeFields and resolve before changing array/deletion semantics. Do not silently choose a side for real conflicts. Preserve newer edits and unrelated dates. Demo simplification is proposed only. No private examples in GitHub.
+
+## Analysis
+PERFORMANCE_ANALYSIS.md defines comparable metrics and missing-data handling. QA_MATRIX.md covers old fixtures and cross-surface consistency. Presence checks are not semantic validation.

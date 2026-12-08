@@ -14,3 +14,6 @@ Give concise release link, changes, scope, data impact and honest verification l
 
 ## Consolidation and source precedence
 Start with KNOWLEDGE_INDEX.md after AGENTS.md. Use CONTEXT_AUDIT.md as dated evidence, not a claim of complete memory. Current source establishes implementation; user-approved decisions establish intended behavior; tests establish observed behavior. Resolve discrepancies explicitly. Do not silently promote proposals. When updating main, read the latest head, review the documentation diff, preserve unrelated files, and use a non-forced update. Re-read committed files and compare runtime blobs. Documentation-only changes need no application version bump. Keep private athlete context outside public GitHub.
+
+## Governance
+KNOWLEDGE_GOVERNANCE.md defines authority, task paths and transaction fields. Maintain knowledge-manifest.json and preserve superseded decisions.

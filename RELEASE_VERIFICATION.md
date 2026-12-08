@@ -9,3 +9,6 @@ Identify affected surfaces and data risk. For storage/sync changes require recov
 Request; approved scope; source commit; changed paths; data impact; backup evidence if required; exact tests and outcomes; device/browser; deployment evidence; unresolved gaps; rollback path. Never mark a check passed merely because code exists.
 ## Baseline gaps
 Beta 1.93 source observed; no comprehensive live browser suite or authenticated emergency export verification. Historical backups and selective restore pending. Documentation-only work can proceed without these tests because runtime and data are unchanged.
+
+## QA evidence
+Use QA_MATRIX.md IDs and record actual outcomes. SYSTEM_REFERENCE.md is source evidence only. Documentation checks references, JSON, diff and runtime hashes.

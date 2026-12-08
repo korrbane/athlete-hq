@@ -12,3 +12,6 @@ ID, observed behavior, expected behavior, affected version/mode/device, reproduc
 
 ## Beta 1.93 and knowledge consolidation
 Backup & Recovery settings and independent emergency export exist in source; authenticated browser export, historical snapshots, selective restoration and isolated restore tests remain open. Extra Training placement is clarified by user instruction; audit duplicate counting and review layout. Documentation inconsistencies in README and backup status are corrected in this consolidation. Full transcript recovery, live deployment verification and comprehensive regression testing remain open. These gaps do not block public-safe documentation-only work.
+
+## Source-derived questions
+Investigate cloud retrieve limit 3000, exercise-library absence from initial service-worker ASSETS and semantic validation beyond presence checks. These are observations, not confirmed defects. QA_MATRIX.md cases unrun.

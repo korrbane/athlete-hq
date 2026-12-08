@@ -14,3 +14,6 @@ Beta 1.93 integrates export and emergency recovery in Settings. Service worker b
 
 ## Operational recovery checklist
 If the main app fails, avoid clearing browser storage. Check independent recovery page or authorized dashboard; export available cloud records and preserve any existing local backup separately. Cloud export may omit unsynchronized device data. Label snapshot source and date privately. Validate JSON readability and scope without editing records. Do not import an emergency export into the replacement-only main restore flow. Before future selective restore, test preview, ownership, duplicate handling, newer-record preservation, interruption and rollback with synthetic fixtures. Never claim a verified backup based solely on an export button.
+
+## Verification
+Use DATA_SAFETY_RUNBOOK.md and QA_MATRIX.md for isolated restore and independent access tests. Successful export is not verified restoration.

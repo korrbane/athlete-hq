@@ -20,3 +20,6 @@ Append new approved preferences and rejected approaches. Do not erase rationale 
 - UI: mobile-first, compact consistent cards, theme-aware styling, minimal scrolling and clear touch controls reaffirmed.
 - Legacy spreadsheet workflow: retain Excel and Google Sheets compatibility where practical when maintaining spreadsheet artifacts; prioritize portable formulas, collaboration in Sheets and downloadable backups in Excel. Not a mandate to implement new spreadsheet features in the PWA.
 - Documentation: consolidate expanded knowledge on main; preserve runtime and real data. No new runtime feature approved by this task.
+
+## Knowledge schema 2
+User requested interconnected manuals, structured index, research and performance analysis, QA and continuity. Documentation-only scope; procedures are not runtime implementation.

@@ -16,3 +16,6 @@ Release checklist: identify data-affecting paths; verify compatibility and appro
 
 ## Documentation-only and private-context boundary
 Documentation changes must not query athlete payloads unnecessarily, mutate the database, change runtime code, or publish individual goals, medical information, logs, identifiers or backups. Schema inspection alone does not prove record integrity or restore capability. Preserve clinician restrictions and coach-approved participation boundaries in authorized private context; do not infer clearance from a date. Use synthetic examples for all public tests. A backup must be independently readable and restoration verified on isolated copies before any live data-affecting change.
+
+## Incident and migration
+DATA_SAFETY_RUNBOOK.md defines threat model, pre-change gate and isolated recovery. Stop data-affecting work if recoverability is unverified.

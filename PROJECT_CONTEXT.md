@@ -13,3 +13,6 @@ Current release update: Beta 1.93 adds Backup & Recovery settings and independen
 
 ## Consolidated knowledge baseline (2026-12-07)
 Source Beta 1.93; live deployment unverified. The knowledge system is indexed in KNOWLEDGE_INDEX.md. Extra Training is session-level only: extra reps/load/sets for a planned movement belong in its ordinary actual results, not a duplicate extra workout. Whole additional activities belong once at Session Review. Settings > Backup & Recovery integration is user-approved; preserve independent export and existing sync. Spreadsheet compatibility is a legacy supporting workflow, not a requirement to replace the PWA. See CONTEXT_AUDIT.md for provenance and limitations.
+
+## Knowledge schema 2
+Expanded operational manuals indexed in knowledge-manifest.json. Beta 1.93 runtime unchanged; source questions in OPEN_WORK.md.
