@@ -25,3 +25,5 @@ SYSTEM_REFERENCE.md maps major systems to source and expected behavior. QA_MATRI
 
 ## Beta 1.94 — Workout Preview
 User requested a polished read-only daily plan preview on Workout home. Added information-style secondary button and dedicated preview screen using selected-date catalog plans/timed stages; return to home without starting prep or changing actuals. Available in both modes when plan exists. No storage/schema/sync changes. Source committed; browser and deployment verification pending.
+
+- Beta 1.95: user replaced full-width Workout Preview button with small circular information icon in upper-right of workout card, with accessible label and 44px touch target. Same read-only preview, both modes; no record or schema changes. Source committed; mobile/browser verification pending.
