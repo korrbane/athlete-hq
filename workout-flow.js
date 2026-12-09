@@ -46,15 +46,15 @@ function isWorkoutActive(){return currentPage()==='workout'}
 function card(){
  const k=kind(),done=finished(),logged=hasWork(getRec());
  const status=done?'<span class="guided-badge done">✓ Completed</span>':logged?'<span class="guided-badge logged">● In progress / logged</span>':'<span class="guided-badge planned">'+(date===today()?'TODAY’S SESSION':date>today()?'UPCOMING SESSION':'PAST SESSION')+'</span>';
- return (state.demo?(window.AthleteCatalog?.picker()||''):'')+'<section class="guided-day-card'+(done?' guided-day-completed':'')+'"><div class="guided-day-head">'+status+'<span class="guided-day-type">'+esc(k.type)+'</span></div>'+
+ return (state.demo?(window.AthleteCatalog?.picker()||''):'')+'<section class="guided-day-card'+(done?' guided-day-completed':'')+'">'+previewButton()+'<div class="guided-day-head">'+status+'<span class="guided-day-type">'+esc(k.type)+'</span></div>'+
  '<div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><p class="guided-card-focus">'+esc(k.focus)+'</p>'+
  '<div class="guided-day-actions">'+
  (done?'<button class="primary" type="button" onclick="AthleteFlow.openSaved()">✓ View Completed Workout</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>':
- '<button class="primary" type="button" onclick="AthleteFlow.start()">'+(logged?'Continue Session':'Start Session')+' <span aria-hidden="true">→</span></button>') +previewButton()+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset Demo Workout</button>':'')+'</div></section>'+
+ '<button class="primary" type="button" onclick="AthleteFlow.start()">'+(logged?'Continue Session':'Start Session')+' <span aria-hidden="true">→</span></button>')+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset Demo Workout</button>':'')+'</div></section>'+
  (done?'<p class="guided-footnote">Saved locally. Any pending cloud sync is handled separately in your account.</p>':'');
 }
 function previewAvailable(){return !!(window.AthleteCatalog?.definition()?.plans?.length||window.AthleteCatalog?.timerConfig()?.stages?.length)}
-function previewButton(){return previewAvailable()?'<button type="button" class="workout-preview-trigger" onclick="AthleteFlow.preview()"><span aria-hidden="true">ⓘ</span><span>Workout Preview</span><span aria-hidden="true">›</span></button>':''}
+function previewButton(){return previewAvailable()?'<button type="button" class="workout-preview-trigger" aria-label="Preview planned workout" title="Workout Preview" onclick="AthleteFlow.preview()"><span aria-hidden="true">i</span></button>':''}
 function preview(){load();if(page!=='home'||!previewAvailable())return;page='preview';render()}
 function closePreview(){load();if(page!=='preview')return;page='home';render();document.querySelector('.workout-preview-trigger')?.focus()}
 function previewView(){
