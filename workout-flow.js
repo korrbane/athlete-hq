@@ -46,7 +46,7 @@ function isWorkoutActive(){return currentPage()==='workout'}
 function card(){
  const k=kind(),done=finished(),logged=hasWork(getRec());
  const status=done?'<span class="guided-badge done">✓ Completed</span>':logged?'<span class="guided-badge logged">● In progress / logged</span>':'<span class="guided-badge planned">'+(date===today()?'TODAY’S SESSION':date>today()?'UPCOMING SESSION':'PAST SESSION')+'</span>';
- return (state.demo?(window.AthleteCatalog?.picker()||''):'')+'<section class="guided-day-card'+(done?' guided-day-completed':'')+'">'+previewButton()+'<div class="guided-day-head">'+status+'<span class="guided-day-type">'+esc(k.type)+'</span></div>'+
+ return (state.demo?(window.AthleteCatalog?.picker()||''):'')+'<section class="guided-day-card'+(done?' guided-day-completed':'')+'">'+previewButton()+'<div class="guided-day-head">'+status+'</div>'+
  '<div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><p class="guided-card-focus">'+esc(k.focus)+'</p>'+
  '<div class="guided-day-actions">'+
  (done?'<button class="primary" type="button" onclick="AthleteFlow.openSaved()">✓ View Completed Workout</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>':
