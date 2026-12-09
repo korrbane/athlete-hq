@@ -2,22 +2,26 @@
 'use strict';
 const STORE='athlete-hq-guided-workout-v1';
 const PREP=[
- ['💨','Inhaler & breathing plan','Follow your own prescribed pre-exercise instructions, and bring your prescribed inhaler if needed. Only take medicine as directed.'],
- ['💧','Water / Shaker','Fill and pack your water bottle or shaker with water.'],
- ['🔑','Keys & phone','Check your gym access, keys, and charged phone.'],
- ['🎧','Headphones','Pack your headphones if you use them.'],
- ['👟','Workout clothes & shoes','Have comfortable workout clothes and suitable shoes ready.'],
- ['🔋','Phone battery / portable charger','Check your phone battery before training. Bring a charger or power bank if needed.']
+ ['👟','Workout Clothes & Shoes','Get dressed and put on your training shoes.','clothes'],
+ ['💨','Inhaler & Breathing Plan','Follow your prescribed plan and pack your inhaler if needed.','breathing'],
+ ['💧','Water / Shaker','Fill your water bottle or shaker.','water'],
+ ['🔋','Phone Battery','Check your charge and pack a charger if needed.','battery'],
+ ['🎧','Headphones','Grab your headphones and check their charge.','headphones'],
+ ['🔑','Keys & Phone','Grab your keys, phone, and gym access.','keys']
 ];
+const LEGACY_PREP_IDS=['breathing','water','keys','headphones','clothes','battery'];
+function restoreChecks(obj){
+ return PREP.map(([, , ,id])=>obj?.byId?obj.byId[id]===true:Array.isArray(obj?.checked)&&obj.checked[LEGACY_PREP_IDS.indexOf(id)]===true);
+}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let key='',page='home',checked=Array(PREP.length).fill(false),notice='';
 function currentKey(){return (state.demo?'demo':'real')+':'+date}
 function load(){
  const k=currentKey();if(key===k)return;
  key=k;page='home';checked=Array(PREP.length).fill(false);notice='';
- try{const obj=JSON.parse(sessionStorage.getItem(STORE+':'+key)||'null');if(obj&&Array.isArray(obj.checked))checked=PREP.map((_,i)=>obj.checked[i]===true)}catch(e){}
+ try{const obj=JSON.parse(sessionStorage.getItem(STORE+':'+key)||'null');checked=restoreChecks(obj)}catch(e){}
 }
-function persist(){try{sessionStorage.setItem(STORE+':'+key,JSON.stringify({checked}))}catch(e){}}
+function persist(){try{sessionStorage.setItem(STORE+':'+key,JSON.stringify({byId:Object.fromEntries(PREP.map((item,i)=>[item[3],checked[i]])),checked:LEGACY_PREP_IDS.map(id=>checked[PREP.findIndex(item=>item[3]===id)])}))}catch(e){}}
 function getRec(){return (state.demo?state.sample:state.real)[date]||{sets:{},sprints:[],notes:{}}}
 function hasWork(r){
  const hasSets=Object.values(r.sets||{}).some(a=>Array.isArray(a)&&a.some(s=>s&&(String(s.w??'').trim()!==''||String(s.r??'').trim()!=='')));
