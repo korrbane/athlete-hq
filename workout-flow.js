@@ -68,12 +68,29 @@ function previewView(){
  return '<section class="workout-preview"><button type="button" class="preview-back" onclick="AthleteFlow.closePreview()">← Workout Home</button><div class="preview-eyebrow">SESSION PREVIEW · '+esc(date)+'</div><h2>'+esc(k.title)+'</h2><p>'+esc(k.focus)+'</p><div class="preview-meta">'+rows.length+' planned activities · Read-only</div><ol>'+rows.join('')+'</ol><small>Viewing this plan does not start your workout or change your results.</small></section>';
 }
 function progressMark(){return '<div class="guided-steps" aria-label="Workout steps"><span class="guided-current">1 · Prepare</span><span>2 · Train</span><span>3 · Saved</span></div>'}
+function footwear(def,cfg){
+ const options={
+ lifting:['👟','Lifting Shoes & Clothes','Pack your lifting shoes and workout clothes.','clothes'],
+ running:['👟','Running Shoes & Clothes','Pack your running shoes and workout clothes.','clothes'],
+ both:['👟','BOTH Shoes & Clothes','Pack your lifting shoes, running shoes, and workout clothes.','clothes'],
+ home:['👕','Workout Clothes','Get dressed in comfortable workout clothes.','clothes']
+ };
+ if(options[def?.footwear])return options[def.footwear];
+ const names=[...(def?.plans||[]).map(p=>p.name),...(def?.exercises||[]),...(cfg?.stages||[]).map(s=>s[1])].map(n=>String(n).toLowerCase());
+ const running=names.some(n=>/\b(run\w*|jog\w*|walk\w*|sprint\w*|treadmill|a-march|track drills?)\b/.test(n));
+ const lifting=names.some(n=>/\b(press|curl|row|pulldown|deadlift|squat|dumbbell|barbell|calf raise|lunge|step up|clean|snatch)\b/.test(n));
+ if(running&&lifting)return options.both;
+ if(running)return options.running;
+ if(lifting)return options.lifting;
+ return PREP[0];
+}
+function prepItems(){return [footwear(window.AthleteCatalog?.definition(),window.AthleteCatalog?.timerConfig()),...PREP.slice(1)]}
 function prep(){
  const k=kind(),count=checked.filter(Boolean).length,all=count===PREP.length;
  return '<section class="guided-prep-head">'+progressMark()+'<div class="guided-emoji small" aria-hidden="true">🎒✅</div><h2>Before You Go</h2><p>Get everything ready for '+esc(k.title)+'. Check every item before opening the workout.</p>'+
  '<div class="guided-prep-progress"><span id="guided-prep-count">'+count+' of '+PREP.length+' ready</span><span id="guided-prep-status">'+(all?'Ready to train':'Finish your checklist')+'</span></div>'+
  '<div class="guided-prep-track"><div id="guided-prep-fill" style="width:'+(count/PREP.length*100)+'%"></div></div></section>'+
- '<section class="guided-checklist">'+PREP.map(([emoji,title,desc],i)=>
+ '<section class="guided-checklist">'+prepItems().map(([emoji,title,desc],i)=>
  '<label class="guided-prep-row'+(checked[i]?' checked':'')+'" id="guided-prep-row-'+i+'"><input id="guided-prep-box-'+i+'" type="checkbox" '+(checked[i]?'checked ':'')+'onchange="AthleteFlow.check('+i+',this.checked)"><span class="guided-prep-emoji">'+emoji+'</span><span class="guided-prep-copy"><b>'+esc(title)+'</b><small>'+esc(state.demo?'Simulated check only — no action needed.':desc)+'</small></span></label>').join('')+'</section>'+
  '<div class="guided-actions"><button type="button" onclick="AthleteFlow.home()">← Back</button><button type="button" class="primary" id="guided-go" onclick="AthleteFlow.next()"'+(all?'':' disabled')+'>Continue to Workout →</button></div>'+
  '<p class="guided-footnote">Checklist confirmations are personal reminders, not medical advice. Follow your clinician’s guidance about medications and activity clearance.</p>';
