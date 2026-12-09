@@ -50,8 +50,17 @@ function card(){
  '<div class="guided-emoji" aria-hidden="true">'+k.emoji+'</div><h2>'+esc(k.title)+'</h2><p class="guided-card-focus">'+esc(k.focus)+'</p>'+
  '<div class="guided-day-actions">'+
  (done?'<button class="primary" type="button" onclick="AthleteFlow.openSaved()">✓ View Completed Workout</button><button type="button" onclick="AthleteFlow.edit()">Edit Workout</button>':
- '<button class="primary" type="button" onclick="AthleteFlow.start()">'+(logged?'Continue Session':'Start Session')+' <span aria-hidden="true">→</span></button>')+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset Demo Workout</button>':'')+'</div></section>'+
+ '<button class="primary" type="button" onclick="AthleteFlow.start()">'+(logged?'Continue Session':'Start Session')+' <span aria-hidden="true">→</span></button>') +previewButton()+(state.demo?'<button type="button" class="guided-reset-button" onclick="AthleteFlow.resetDemo()">↻ Reset Demo Workout</button>':'')+'</div></section>'+
  (done?'<p class="guided-footnote">Saved locally. Any pending cloud sync is handled separately in your account.</p>':'');
+}
+function previewAvailable(){return !!(window.AthleteCatalog?.definition()?.plans?.length||window.AthleteCatalog?.timerConfig()?.stages?.length)}
+function previewButton(){return previewAvailable()?'<button type="button" class="workout-preview-trigger" onclick="AthleteFlow.preview()"><span aria-hidden="true">ⓘ</span><span>Workout Preview</span><span aria-hidden="true">›</span></button>':''}
+function preview(){load();if(page!=='home'||!previewAvailable())return;page='preview';render()}
+function closePreview(){load();if(page!=='preview')return;page='home';render();document.querySelector('.workout-preview-trigger')?.focus()}
+function previewView(){
+ const k=kind(),plans=window.AthleteCatalog?.definition()?.plans||[],cfg=window.AthleteCatalog?.timerConfig(),stages=cfg?.stages||[];
+ const rows=plans.map((p,i)=>'<li><span class="preview-number">'+(i+1)+'</span><div><b>'+esc(p.name)+'</b><small>'+esc(p.sets===1?p.reps+' '+p.unit:p.sets+' × '+p.reps+' '+p.unit)+(p.weight!=null?' · '+esc(p.weight)+' lb':'')+(p.rest&&p.sets>1?' · '+esc(p.rest)+'s rest':'')+'</small></div></li>').concat(stages.map((s,i)=>'<li><span class="preview-number">'+(plans.length+i+1)+'</span><div><b>'+esc(s[1])+'</b><small>'+esc(s[2])+'</small></div></li>'));
+ return '<section class="workout-preview"><button type="button" class="preview-back" onclick="AthleteFlow.closePreview()">← Workout Home</button><div class="preview-eyebrow">SESSION PREVIEW · '+esc(date)+'</div><h2>'+esc(k.title)+'</h2><p>'+esc(k.focus)+'</p><div class="preview-meta">'+rows.length+' planned activities · Read-only</div><ol>'+rows.join('')+'</ol><small>Viewing this plan does not start your workout or change your results.</small></section>';
 }
 function progressMark(){return '<div class="guided-steps" aria-label="Workout steps"><span class="guided-current">1 · Prepare</span><span>2 · Train</span><span>3 · Saved</span></div>'}
 function prep(){
@@ -116,6 +125,7 @@ function saved(){
 function view(){
  load();
  if(!isAvailable())return emptyWorkoutCard();
+ if(page==='preview')return previewAvailable()?previewView():card();
  if(page==='prep')return prep();
  if(page==='workout')return workout();
  if(page==='saved'&&finished())return saved();
@@ -180,6 +190,6 @@ function resetDemo(){
  page='home';notice='';render();
 }
 function KEY_FOR_RECORDS(){return 'athlete-hq-v1'}
-window.AthleteFlow={view,start,check,next,backToPrep,home,leave,edit,openSaved,finish,resetDemo,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
+window.AthleteFlow={view,preview,closePreview,start,check,next,backToPrep,home,leave,edit,openSaved,finish,resetDemo,isWorkoutActive,page:currentPage,debug:{kind,hasWork,prep:()=>checked.slice(),finished}};
 if(typeof render==='function')render();
 })();
