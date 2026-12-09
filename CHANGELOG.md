@@ -25,3 +25,6 @@ Reconstructed from prior development context; not exhaustive. All listed release
 - Added Universal Agent Initialization Protocol, linked from AGENTS.md, index and manifest. Documentation only; no runtime or database changes.
 
 - Original conversation recovery: added ORIGINAL_CHAT_REFERENCE.md and integrated it into mandatory onboarding and manifest; recovered detailed UI, timer, sync, demo, progress, programming and rejected-feature requirements. Documentation only.
+
+## Beta 1.94 — Workout Preview
+User requested a polished read-only daily plan preview on Workout home. Added information-style secondary button and dedicated preview screen using selected-date catalog plans/timed stages; return to home without starting prep or changing actuals. Available in both modes when plan exists. No storage/schema/sync changes. Source committed; browser and deployment verification pending.
