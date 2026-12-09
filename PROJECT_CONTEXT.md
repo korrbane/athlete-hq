@@ -22,3 +22,6 @@ AGENT_INITIALIZATION.md provides the permanent cross-conversation entry point an
 
 ## Original conversation reference
 ORIGINAL_CHAT_REFERENCE.md captures historical requirements from the supplied original conversation. Consult it alongside current design, decisions and source; no runtime change from this recovery.
+
+## Beta 1.94 — Workout Preview
+User requested a polished read-only daily plan preview on Workout home. Added information-style secondary button and dedicated preview screen using selected-date catalog plans/timed stages; return to home without starting prep or changing actuals. Available in both modes when plan exists. No storage/schema/sync changes. Source committed; browser and deployment verification pending.
