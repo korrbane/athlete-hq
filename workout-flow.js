@@ -6,7 +6,8 @@ const PREP=[
  ['💧','Water / Shaker','Fill and pack your water bottle or shaker with water.'],
  ['🔑','Keys & phone','Check your gym access, keys, and charged phone.'],
  ['🎧','Headphones','Pack your headphones if you use them.'],
- ['👟','Workout clothes & shoes','Have comfortable workout clothes and suitable shoes ready.']
+ ['👟','Workout clothes & shoes','Have comfortable workout clothes and suitable shoes ready.'],
+ ['🔋','Phone battery / portable charger','Check your phone battery before training. Bring a charger or power bank if needed.']
 ];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let key='',page='home',checked=Array(PREP.length).fill(false),notice='';
