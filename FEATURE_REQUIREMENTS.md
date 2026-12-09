@@ -22,3 +22,6 @@ Extra Training: only session review offers whole additional activities. Addition
 
 ## Inventory
 SYSTEM_REFERENCE.md maps major systems to source and expected behavior. QA_MATRIX.md supplies acceptance scenarios; no new runtime feature is authorized.
+
+## Beta 1.94 — Workout Preview
+User requested a polished read-only daily plan preview on Workout home. Added information-style secondary button and dedicated preview screen using selected-date catalog plans/timed stages; return to home without starting prep or changing actuals. Available in both modes when plan exists. No storage/schema/sync changes. Source committed; browser and deployment verification pending.
