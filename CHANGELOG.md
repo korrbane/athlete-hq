@@ -32,3 +32,5 @@ User requested a polished read-only daily plan preview on Workout home. Added in
 - Beta 1.95: user replaced full-width Workout Preview button with small circular information icon in upper-right of workout card, with accessible label and 44px touch target. Same read-only preview, both modes; no record or schema changes. Source committed; mobile/browser verification pending.
 
 - Beta 1.96: remove redundant workout type text beside home-card preview icon in both modes, retaining session status and title. UI-only; source committed, browser verification pending.
+
+- Beta 1.97: add phone battery / portable charger readiness check to prep checklist, appended to preserve existing checkbox indices. Existing valid main log inputs save locally on input; cloud sync queued after 1700ms; Finish marks completion; Extra Training requires explicit entry submission. Abrupt power-loss recovery not tested. No changes to record storage or cloud sync. Source committed; browser verification pending.
